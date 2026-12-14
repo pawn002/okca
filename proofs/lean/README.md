@@ -21,3 +21,7 @@ lake build
 
 The proofs are about real numbers, not JavaScript floats: they show the model in
 `FP0_PROOF.md` is sound, not that `src/index.ts` implements it exactly.
+
+CI (`.github/workflows/lean.yml`) builds the project whenever `proofs/lean/`
+changes, and `scripts/CheckAxioms.lean` fails the job if any main theorem uses
+`sorry` or a non-standard axiom.
