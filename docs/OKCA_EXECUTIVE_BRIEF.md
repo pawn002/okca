@@ -137,10 +137,11 @@ The guarantee is **verified for the full sRGB gamut**. The argument:
 - **An exact identity.** At the achromatic anchors,
   $21^{1-k} \cdot A(\text{white}) \cdot B(\text{black}) = 1$ for any $k$. Because
   the cap is set just below 21 (`CAP = 20.9`, both polarities), the anchor bound
-  is $20.9/21 = 0.99524 < 1$ — a strict margin, so OKCA is *strictly* below WCAG
-  everywhere (no equality point).
-- **Two verified lemmas.** $A(l) \le A(\text{white})$ and
-  $B(d) \le B(\text{black})$ are each
+  is $20.9/21 = 0.99524 < 1$. That margin is the slack that lets the two lemmas
+  below certify even at white and black.
+- **Two verified lemmas.** $A(l)$ and $B(d)$ stay within that slack of
+  $A(\text{white})$ and $B(\text{black})$, which gives
+  $\text{OKCA} \le \text{WCAG}$. Each is
   confirmed by interval arithmetic over the sRGB cube with **0 uncertified boxes**
   — a machine-checked proof over continuous regions, not a sample.
 - **The background correction and the blue lift only lower scores.** Both raise the

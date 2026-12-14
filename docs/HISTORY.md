@@ -284,6 +284,20 @@ evidence on scattering eyes improves.
 
 ---
 
+## The proof in Lean (December 2026)
+
+The FP=0 argument from the two interval lemmas to the published score was
+formalised in Lean 4 (`proofs/lean`). The lemmas stay hypotheses, still
+discharged by `npm run fp0`; everything after them is now machine-checked.
+
+Writing it out exposed an overclaim. Since 2.0 the docs had said the lowered
+cap puts OKCA *strictly* below WCAG for every pair. The certified lemmas bound
+$A$ and $B$ by their anchor values times the slack $\sigma$, and those bounds
+multiply back to exactly 1, so they prove $\text{OKCA} \le \text{WCAG}$ and no
+more. A strict box test in the verifier could have recovered the strict claim.
+It was not pursued: FP=0 only needs $\le$, and the cap's real job is the slack
+that lets the white and black corners certify. The docs now state $\le$.
+
 ## What's ahead
 
 Open questions, roughly in order of how much they would change:
@@ -312,5 +326,9 @@ Open questions, roughly in order of how much they would change:
 - **Text size and weight.** WCAG's normal and large text thresholds remain the
   only link between contrast and type. A fuller mapping was set aside at 1.0
   ([#11](https://github.com/pawn002/okca/issues/11)) and has not been revisited.
+
+- **The interval lemmas in Lean.** The verifier could export its certified
+  boxes for Lean to re-check with exact arithmetic, removing the remaining
+  trust in `scripts/interval.ts`.
 
 New work adds a chapter here when it settles, whether it is adopted or not.

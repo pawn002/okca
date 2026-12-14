@@ -197,11 +197,14 @@ $$21^{1-k} \cdot A(\text{white}) \cdot B(\text{black}) = (21\cdot 0.05)^{1-k}\cd
 
 exactly (since $21\cdot 0.05 = 1.05$). Because the cap is set **below 21**
 (`CAP` = 20.9), the bound at the anchor becomes
-$20.9/21 = 0.99524 < 1$ — a strict margin, so there is **no equality
-point** and OKCA is strictly below WCAG everywhere. FP = 0 then reduces to two single-colour lemmas,
-$A(l) \le A(\text{white})$ and $B(d) \le B(\text{black})$, each **verified by
+$20.9/21 = 0.99524 < 1$. That margin is spent as slack
+$\sigma = \sqrt{21/\text{CAP}}$ on each of two single-colour lemmas,
+$A(l) \le A(\text{white}) \cdot \sigma$ and $B(d) \le B(\text{black}) \cdot \sigma$,
+so even the white and black corners certify. Each lemma is **verified by
 interval arithmetic** over the sRGB cube with **0 uncertified boxes**
-(`npm run fp0`; full argument in [`docs/FP0_PROOF.md`](FP0_PROOF.md)).
+(`npm run fp0`), and together they give $\text{OKCA} \le \text{WCAG}$. The
+reduction from the lemmas to the published score is machine-checked in Lean 4
+(`proofs/lean`); full argument in [`docs/FP0_PROOF.md`](FP0_PROOF.md).
 
 **Step 4 keeps the bound.** Background induction and the opponent-axis lift both raise the darker proxy: $L^{3s/e_D} \ge L^3$ for $s \le 1$, $e_D \ge 1$ and $L \le 1$. Lemma B's $B(d)$ only falls as the darker proxy rises, so the lemma holds a fortiori and no new lemma is needed ([`FP0_PROOF.md`](FP0_PROOF.md) §5). Lemma A is verified under Step 3's opponent-axis weight, which encloses $w_L$ from the enclosures of $a$ and $b$.
 
@@ -393,7 +396,7 @@ By system: Tailwind CSS v3.4 (41), GOV.UK Design System (14), USWDS v3.x (50). F
 | `OPP_THETA_D` | 267° | Direction of the darker element's lift (where OKCA needs one, dark on light) |
 | `OPP_K_D` | 0.065 | Darker-element lift strength (linear in $w_D$, uncapped) |
 | `POL_K` | 1.100 | Scaling exponent, both polarities: $\text{CAP} \times (r/21)^{k}$, set by the boundary anchor |
-| `CAP` | 20.9 | Contrast cap, both polarities (< 21 → OKCA strictly below WCAG, FP=0 by construction) |
+| `CAP` | 20.9 | Contrast cap, both polarities (< 21 gives the FP=0 proof slack to certify every colour) |
 | `IND_Z` | 1.48 | CAM16's lightness-exponent constant, used by Step 4 |
 | `IND_REF_L` | 0.5658 | OKLab $L$ of `#767676`: backgrounds at or above it keep $s = 1$ |
 | `FLARE` | 0.10 | Flare term for the Step 6 ceiling (twice WCAG's 0.05) |
@@ -410,7 +413,7 @@ By system: Tailwind CSS v3.4 (41), GOV.UK Design System (14), USWDS v3.x (50). F
 
   **The anchor is OKCA's one policy input.** Every other strength is fitted to data or fixed by a constraint. This one states OKCA's position: a pair sitting on WCAG's AA line has no margin against the conditions it will be read in, so it should not pass AA (§8, §10). How far below the line is a judgement, and 3.9 is that judgement. One measurement agrees with it: under doubled flare, the premise of Step 6, white on `#767676` keeps a WCAG ratio of 3.91. That match was found after the anchor was set and holds at this pair only, not along the grey ramp, so it is a consistency check, not a derivation.
 
-- **`CAP` = 20.9.** One notch below 21, in both polarities. This is what gives the FP=0 proof its strict margin: with the cap below 21 the identity $21^{1-k} \cdot A(\text{white}) \cdot B(\text{black}) = 1$ becomes $20.9/21 = 0.99524 < 1$, removing the single white-on-black equality point so OKCA is strictly below WCAG everywhere (Section 4). White on black and black on white: 20.9. The same cap applies in both polarities (§7).
+- **`CAP` = 20.9.** One notch below 21, in both polarities. This is what gives the FP=0 proof its slack: with the cap below 21 the identity $21^{1-k} \cdot A(\text{white}) \cdot B(\text{black}) = 1$ becomes $20.9/21 = 0.99524 < 1$, which lets interval arithmetic certify the white and black corners, where the bound would otherwise be tight (Section 4). White on black and black on white: 20.9. The same cap applies in both polarities (§7).
 
 - **`IND_Z` = 1.48, `IND_REF_L` = 0.5658.** Not tuned. `IND_Z` is the constant in CAM16's $z = 1.48 + \sqrt{Y_b}$, and `IND_REF_L` is the OKLab $L$ of the background in the white/`#767676` anchor. That reference keeps the anchors exact. A lighter reference would also even out light backgrounds (`#c8c8c8` trails white by about 10 CAM16 lightness units at the AA line), but it would move the anchor.
 

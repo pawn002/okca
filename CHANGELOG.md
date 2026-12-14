@@ -7,6 +7,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- The FP=0 guarantee is stated as `OKCA ≤ WCAG`. The certified lemmas carry slack that multiplies back to a bound of exactly 1, so they do not support "strictly below WCAG for every pair"; the docs no longer claim it. Scores are unchanged.
+
+### Added
+
+- `proofs/lean`: a Lean 4 formalisation of the FP=0 argument from the two interval-verified lemmas to the published score.
+
 ## [3.0.0] - 2026-11-18
 
 **Breaking.** Against 2.0.3, OKCA adds two corrections for dark backgrounds, weights its colour terms by hue, scores both polarities on one scale, and derives every strength from data except the boundary anchor, which is stated as policy. The four achromatic anchors change only where the polarity scaling did. How each change was reached, including what was tried and dropped, is in `docs/HISTORY.md`.

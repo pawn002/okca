@@ -1,0 +1,27 @@
+name: Lean proofs
+
+on:
+  push:
+    branches: [main]
+    paths: ['proofs/lean/**', '.github/workflows/lean.yml']
+  pull_request:
+    branches: [main]
+    paths: ['proofs/lean/**', '.github/workflows/lean.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs/lean
+          use-mathlib-cache: true
+      - name: Check axioms
+        working-directory: proofs/lean
+        run: |
+          out=$(lake env lean scripts/CheckAxioms.lean)
+          echo "$out"
+          if echo "$out" | grep -vE "depends on axioms: \[propext, Classical.choice, Quot.sound\]$" | grep -q .; then
+            echo "::error::A theorem uses sorry or a non-standard axiom"; exit 1
+          fi

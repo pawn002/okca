@@ -3,7 +3,9 @@
 **Status: proven.** $\text{OKCA} \le \text{WCAG}$ for every sRGB pair is an
 **exact algebraic identity** plus **two single-colour lemmas verified by interval
 arithmetic**, with no residual cases. Reproduce:
-`npm run fp0` (certifies with **0 uncertified boxes**).
+`npm run fp0` (certifies with **0 uncertified boxes**). The argument that carries
+the two lemmas to the published score (§1–§8) is machine-checked in Lean 4:
+`proofs/lean`, `lake build`.
 
 Constants: `POL_K` = 1.100, `CHROMA_K` = 0.22, `CAP` = 20.9 (both polarities),
 `IND_Z` = 1.48, `IND_REF_L` = 0.5658, `OPP_THETA_L` = 9.4°, `OPP_THETA_D` = 267°,
@@ -60,20 +62,21 @@ since $21 \cdot 0.05 = 1.05$.
 $B$ at black — confirmed by a full-gamut search: $\max A = A(\text{white})$,
 $\max B = B(\text{black})$.
 
-## 3. The lowered cap removes the equality
+## 3. The lowered cap gives the lemmas slack
 
-With $\text{CAP} = 21$ the bound at the anchor is $21/21 = 1$ — **tight**, so
-white-on-black would be the single point where $\text{OKCA} = \text{WCAG}$, which
-interval arithmetic cannot certify (it cannot prove a non-strict equality).
+With $\text{CAP} = 21$ the bound at the anchor is $21/21 = 1$ — **tight**. Each
+lemma would then hold with equality at its anchor, $A$ at white and $B$ at black,
+and interval arithmetic cannot certify a box whose bound touches its target.
 Setting **`CAP` $= 20.9 < 21$** — write $c$ for this cap — makes the anchor
-bound
+value
 
-$$\frac{c}{21^{k}} \cdot A(\text{white}) \cdot B(\text{black}) = \frac{c}{21} = 0.99524 < 1,$$
+$$\frac{c}{21^{k}} \cdot A(\text{white}) \cdot B(\text{black}) = \frac{c}{21} = 0.99524 < 1.$$
 
-a **uniform strict margin**. There is no equality point anywhere: OKCA is
-*strictly* below WCAG for every sRGB pair, in both polarities, since both use the
-same cap. The $20.9/21$ factor is the deliberate, minimal margin that makes the
-guarantee strict by construction rather than a property of sampled headroom.
+§4 spends this margin as a slack factor $\sigma = \sqrt{21/c}$ on each lemma, so
+the boxes at white and black certify along with every other, in both polarities,
+since both use the same cap. The guarantee is $\text{OKCA} \le \text{WCAG}$. The
+slackened lemmas multiply back to a bound of exactly 1 (§4), so they do not
+certify a strict margin for every pair.
 
 ## 4. Reduction to two verified lemmas
 
@@ -125,7 +128,7 @@ $L_{\text{darker}}^{3s/e_D} \ge L_{\text{darker}}^{3}$.
 In $B(d)$ the darker proxy appears only in the denominator, raised to $k > 0$,
 so $B(d)$ can only fall. Lemma (L-B) therefore holds a fortiori. Lemma (L-A)
 does not involve the darker element. The identity, the
-strict margin and the conclusion below apply unchanged. No new lemma is needed.
+slack and the conclusion below apply unchanged. No new lemma is needed.
 
 ## 6. Step 6 inherits the bound
 
@@ -157,10 +160,10 @@ certify (`OKCA_POL_K=1.037 npm run fp0`).
 
 For every ordered sRGB pair:
 
-$$\frac{c}{21^{k}} \cdot A(l) \cdot B(d) \le \frac{c}{21^{k}} \cdot A(\text{white}) \cdot B(\text{black}) = \frac{c}{21} < 1,$$
+$$\frac{c}{21^{k}} \cdot A(l) \cdot B(d) \le \frac{c}{21^{k}} \cdot A(\text{white}) \cdot B(\text{black}) \cdot \sigma^{2} = \frac{c}{21} \cdot \frac{21}{c} = 1,$$
 
-hence $\text{OKCA} \le \text{WCAG}$, strictly, and by §5–§7 the published score
-is no higher, for either observer.
+hence $\text{OKCA} \le \text{WCAG}$, and by §5–§7 the published score is no
+higher, for either observer.
 
 **FP = 0 is guaranteed by construction across the full sRGB gamut**, for
 chromatic and achromatic pairs alike. The argument depends only on the
@@ -174,5 +177,5 @@ invariant test (`fp0-invariant.spec.ts`) on every change.
   covered — the lemma search is over the sRGB cube; re-run over the wider domain
   to extend.
 - The lowered `CAP` means white-on-black and black-on-white = **20.9** (not 21). This is the
-  deliberate cost of a strict-by-construction guarantee; see the scale note in
+  deliberate cost of a guarantee certified over the whole cube, anchors included; see the scale note in
   `README.md` / `OKCA_DESIGN.md`.

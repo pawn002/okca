@@ -32,7 +32,7 @@
  *   5. Contrast ratio:
  *        rawRatio  = (lighterY + 0.05) / (darkerY + 0.05)
  *        ratio     = CAP × (rawRatio / 21) ^ POL_K
- *        CAP < 21 keeps OKCA strictly below WCAG. The same cap applies in both
+ *        CAP < 21 gives the FP=0 proof its slack. The same cap applies in both
  *        polarities: polarity differences come only from Step 4's background
  *        induction, which tightens dark backgrounds (docs/research/POLARITY_FINDINGS.md).
  *   6. Flare-robustness ceiling — the same curve on the uncompressed proxies
@@ -49,7 +49,7 @@
  *
  * Properties:
  *   - FP = 0 by construction (docs/FP0_PROOF.md): with CAP < 21 the step-5
- *     ratio is strictly ≤ WCAG for every sRGB pair — reduced to an exact identity
+ *     ratio is ≤ WCAG for every sRGB pair — reduced to an exact identity
  *     plus two interval-verified single-color lemmas, no calibration-dependent
  *     headroom. Step 4 only raises the darker proxy (3s/eD ≤ 3, L ≤ 1) and Step 6
  *     takes a minimum; both can only lower the score.
@@ -74,7 +74,7 @@ import { hexToOklab, cssOklabToOklab, cssOklchToOklch, oklchToOklab } from './tr
 const C_THRESH = 0.15;  // Weight scale for both opponent-axis terms (Oklab chroma units)
 const CHROMA_K = 0.22;  // Lighter-penalty strength: fitted with OPP_K_D, no grid pair above the CVD ratio
 const POL_K    = 1.100; // Shared polarity power exponent: CAP*(r/21)^k
-const CAP      = 20.9;  // Max contrast, both polarities (< 21 keeps OKCA strictly below WCAG → FP=0 by construction)
+const CAP      = 20.9;  // Max contrast, both polarities (< 21 gives the FP=0 proof slack to certify every colour)
 const IND_Z     = 1.48;          // CAM16's lightness-exponent constant, z = 1.48 + sqrt(Yb)
 const IND_REF_L = 0.5658363271;  // OKLab L of #767676: backgrounds at or above it keep s = 1
 const OPP_THETA_L = 9.4;   // Direction of CVD contrast loss for lighter colours, degrees in (a, b)
@@ -145,7 +145,7 @@ export class OkcaService {
     const darkerY  = Math.pow(darkerL, (3 * s) / eD);
 
     // Step 5 — power-curve scaling: CAP*(r/21)^POL_K, the same in both polarities.
-    // CAP < 21 keeps every score strictly below WCAG (FP=0 by construction).
+    // CAP < 21 gives the FP=0 proof its slack (score ≤ WCAG by construction).
     // Scatter observer: a veil proportional to the background's luminance is
     // added to both patches. Adding the same amount to both can only lower a
     // ratio above 1, so FP=0 is kept (docs/FP0_PROOF.md §7).
