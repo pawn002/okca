@@ -20,9 +20,10 @@
  * branch-and-bound over the sRGB cube:
  *     (L-A)  A(l) <= A(white) = 1.05^(k-1)   for all sRGB l
  *     (L-B)  B(d) <= B(black) = 0.05^(1-k)   for all sRGB d
- * Equality holds only at white / black respectively (the calibration anchors),
- * so those single corners are the deductive equality case; every other point is
- * certified strictly by interval arithmetic.
+ * Equality holds only at white / black respectively (the calibration anchors).
+ * With cap < 21 each target gets slack s = sqrt(21/cap), so those corners
+ * certify too; the two slackened bounds multiply back to exactly 1, giving
+ * OKCA <= WCAG (not a strict margin).
  *
  * Run: npm run fp0
  */
@@ -133,7 +134,7 @@ function main() {
   const RHO = Number(process.argv[3] || 0); // anchor-neighbourhood radius (0 => full cube, complete proof)
   const LOD_CAP = Number(process.argv[4] || 20.9); // production cap (both polarities)
   // With cap < 21 the bound gets slack s^2 = 21/cap; split evenly across the two
-  // lemmas so even the anchor certifies (no equality point) -> complete proof.
+  // lemmas so even the anchor certifies -> complete proof of OKCA <= WCAG.
   const s = Math.sqrt(21 / LOD_CAP);
   const aT = A_TARGET * s, bT = B_TARGET * s;
   // cube fully inside the white / black neighbourhood
@@ -142,14 +143,14 @@ function main() {
 
   console.log(`weight=${WEIGHT}${WEIGHT === 'opponent' ? ' (θ_L = 9.4°)' : ''}`);
   console.log(`cap=${LOD_CAP}  slack factor s=${s.toFixed(5)}  anchor-ball RHO=${RHO}`);
-  console.log(`combined bound at anchor: (cap/21^k)*A(white)*B(black) = cap/21 = ${(LOD_CAP / 21).toFixed(5)}  (<1 => strict, no residual)`);
+  console.log(`combined bound at anchor: (cap/21^k)*A(white)*B(black) = cap/21 = ${(LOD_CAP / 21).toFixed(5)}  (<1 => slack for the anchors)`);
   const okA = prove('A(l) <= A(white)*s', A, aT, nearWhite, maxDepth);
   const okB = prove('B(d) <= B(black)*s', B, bT, nearBlack, maxDepth);
 
   console.log('\n────────────────────────────────────────────────────────');
   if (okA && okB) {
     console.log('BOTH lemmas verified. With the exact identity, for every sRGB pair:');
-    console.log('  21^(1-k)*A(l)*B(d) <= 21^(1-k)*A(white)*B(black) = 1  =>  OKCA <= WCAG.');
+    console.log('  (cap/21^k)*A(l)*B(d) <= (cap/21^k)*A(white)*B(black)*s^2 = (cap/21)*(21/cap) = 1  =>  OKCA <= WCAG.');
     console.log('=> FP=0 proven over the full sRGB gamut (interval-verified lemmas + exact identity).');
     console.log('   Step 4 (induction, opponent-axis lift) raises the darker proxy (L^(3s/eD) >= L^3), so B(d) only falls: the bound holds a fortiori.');
     console.log('   Step 6 (flare ceiling) is a min() with this score, so the published score inherits it.');
