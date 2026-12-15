@@ -10,3 +10,8 @@ import OkcaProofs
 #print axioms Okca.LemmaA.lemmaA_of_good
 #print axioms Okca.LemmaA.Samples.deepest
 #print axioms Okca.LemmaB.lemmaB_of_good
+#print axioms Okca.Score.score_range
+#print axioms Okca.Score.white_black
+#print axioms Okca.Score.black_white
+#print axioms Okca.Score.white_grey
+#print axioms Okca.Score.grey_white
