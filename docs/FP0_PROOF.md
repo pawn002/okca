@@ -3,9 +3,11 @@
 **Status: proven.** $\text{OKCA} \le \text{WCAG}$ for every sRGB pair is an
 **exact algebraic identity** plus **two single-colour lemmas verified by interval
 arithmetic**, with no residual cases. Reproduce:
-`npm run fp0` (certifies with **0 uncertified boxes**). The argument that carries
-the two lemmas to the published score (§1–§8) is machine-checked in Lean 4:
-`proofs/lean`, `lake build`.
+`npm run fp0` (certifies with **0 uncertified boxes**). The whole proof is also
+machine-checked in Lean 4 (`proofs/lean`): both lemmas box by box (§4), and the
+argument from them to the published score (§1–§8). Its final theorem,
+`fp0_srgb`, states $\text{OKCA} \le \text{WCAG}$ for every pair of sRGB
+colours.
 
 Constants: `POL_K` = 1.100, `CHROMA_K` = 0.22, `CAP` = 20.9 (both polarities),
 `IND_Z` = 1.48, `IND_REF_L` = 0.5658, `OPP_THETA_L` = 9.4°, `OPP_THETA_D` = 267°,
@@ -114,6 +116,23 @@ certify.
 Every sRGB point is certified; the slack $\sigma > 1$ from the lowered cap lets even
 the anchors certify, so no neighbourhood is excluded.
 
+**Both lemmas in Lean.** `npm run fp0:lean-export -- --all` splits the sRGB cube
+with the verifier's interval operations and splitting rule, and writes a
+certificate for each box: the floats computed for the steps that are not
+rational functions (the sRGB curve, the cube roots, chroma, the power $k$), and
+for lemma A the exponent's bounds as fractions. Lemma B takes 135,831 boxes;
+lemma A takes 83,003, split until each certificate passes. Lean re-checks every
+box in exact rational arithmetic, bounding each non-rational step by comparing
+whole-number powers, and joins the boxes through the splits into each lemma over
+the whole cube (`lake build OkcaFP0`). Both lemmas therefore rest on Lean's
+kernel alone, not on `scripts/interval.ts` or floating point.
+
+The Lean model of $A$ follows `src/index.ts`: $L$ clamped at 0, no clamp on
+$w_L$, and $\cos\theta_L$, $\sin\theta_L$ as the double values production
+computes. Where a box's bound on $L$ exceeds 1, raising the exponent raises
+$L^{\text{exp}}$, so the check there uses the exponent's upper bound; the TS
+verifier instead clamps $L$ at 1, which is right for sRGB but not proved there.
+
 ## 5. Step 4 keeps the bound
 
 Step 4 replaces the darker proxy with
@@ -168,8 +187,11 @@ higher, for either observer.
 **FP = 0 is guaranteed by construction across the full sRGB gamut**, for
 chromatic and achromatic pairs alike. The argument depends only on the
 closed-form structure and re-runs via `npm run fp0` after any constant change,
-so it is robust to future retuning. CI does not run the proof; it runs a sampled
-invariant test (`fp0-invariant.spec.ts`) on every change.
+so it is robust to future retuning. The Lean model holds its own copy of the
+constants, so a retune updates it too. CI (`.github/workflows/lean.yml`) builds
+the Lean sample boxes on pull requests that touch the proofs and runs the full
+Lean proof when those changes reach `main` or on demand; a sampled invariant
+test (`fp0-invariant.spec.ts`) runs on every change.
 
 ### Scope
 

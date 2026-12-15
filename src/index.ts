@@ -52,7 +52,8 @@
  *     ratio is ≤ WCAG for every sRGB pair — reduced to an exact identity
  *     plus two interval-verified single-color lemmas, no calibration-dependent
  *     headroom. Step 4 only raises the darker proxy (3s/eD ≤ 3, L ≤ 1) and Step 6
- *     takes a minimum; both can only lower the score.
+ *     takes a minimum; both can only lower the score. The whole proof is also
+ *     machine-checked in Lean 4 (proofs/lean, theorem fp0_srgb).
  *   - Background-aware: on backgrounds darker than #767676 the darker element's
  *     lightness is corrected for the background, following CAM16.
  *   - Flare-robust: a pair scores no higher than the contrast it keeps when the

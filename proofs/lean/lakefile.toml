@@ -19,3 +19,7 @@ name = "OkcaLemmaB"
 # `npm run fp0:lean-export -- --all`, then `lake build OkcaLemmaA`.
 [[lean_lib]]
 name = "OkcaLemmaA"
+
+# FP=0 end to end: lemmas (L-A) and (L-B) fed into fp0_published.
+[[lean_lib]]
+name = "OkcaFP0"

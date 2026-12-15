@@ -1,12 +1,24 @@
 name: Lean proofs
 
+# Pull requests that touch the proofs get the quick build (FP0 skeleton, box
+# models, sample boxes, axiom check). The full FP=0 proof (about 2 hours) runs
+# on pushes to main that touch the proofs, and on demand from the Actions tab.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ['proofs/lean/**', '.github/workflows/lean.yml']
+    paths:
+      - 'proofs/lean/**'
+      - 'scripts/fp0-lean-export.ts'
+      - 'scripts/interval.ts'
+      - '.github/workflows/lean.yml'
   pull_request:
     branches: [main]
-    paths: ['proofs/lean/**', '.github/workflows/lean.yml']
+    paths:
+      - 'proofs/lean/**'
+      - 'scripts/fp0-lean-export.ts'
+      - 'scripts/interval.ts'
+      - '.github/workflows/lean.yml'
 
 jobs:
   build:
@@ -25,3 +37,31 @@ jobs:
           if echo "$out" | grep -vE "depends on axioms: \[propext, Classical.choice, Quot.sound\]$" | grep -q .; then
             echo "::error::A theorem uses sorry or a non-standard axiom"; exit 1
           fi
+
+  # FP=0 end to end: regenerate both lemmas' box certificates from the TS
+  # verifier's interval ops, check every one in Lean, and build fp0_srgb on top
+  # (about 7 CPU-hours). Not on pull requests: see the note at the top.
+  fp0:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run fp0:lean-export -- --all
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs/lean
+          use-mathlib-cache: true
+          build-args: OkcaFP0
+      - name: Check axioms
+        working-directory: proofs/lean
+        run: |
+          out=$(lake env lean scripts/CheckFP0.lean)
+          echo "$out"
+          bad=$(echo "$out" | grep -vE "depends on axioms: \[propext, Classical.choice, Quot.sound\]$" || true)
+          [ $(echo "$out" | grep -c "depends on axioms") -eq 3 ] && [ -z "$bad" ] || \
+            { echo "::error::fp0_srgb or a lemma uses sorry or a non-standard axiom"; exit 1; }

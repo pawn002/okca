@@ -203,8 +203,8 @@ $A(l) \le A(\text{white}) \cdot \sigma$ and $B(d) \le B(\text{black}) \cdot \sig
 so even the white and black corners certify. Each lemma is **verified by
 interval arithmetic** over the sRGB cube with **0 uncertified boxes**
 (`npm run fp0`), and together they give $\text{OKCA} \le \text{WCAG}$. The
-reduction from the lemmas to the published score is machine-checked in Lean 4
-(`proofs/lean`); full argument in [`docs/FP0_PROOF.md`](FP0_PROOF.md).
+whole proof, both lemmas included, is also machine-checked in Lean 4
+(`proofs/lean`, theorem `fp0_srgb`); full argument in [`docs/FP0_PROOF.md`](FP0_PROOF.md).
 
 **Step 4 keeps the bound.** Background induction and the opponent-axis lift both raise the darker proxy: $L^{3s/e_D} \ge L^3$ for $s \le 1$, $e_D \ge 1$ and $L \le 1$. Lemma B's $B(d)$ only falls as the darker proxy rises, so the lemma holds a fortiori and no new lemma is needed ([`FP0_PROOF.md`](FP0_PROOF.md) §5). Lemma A is verified under Step 3's opponent-axis weight, which encloses $w_L$ from the enclosures of $a$ and $b$.
 
@@ -445,7 +445,7 @@ What OKCA leaves to other tools, or to the designer.
 
 When modifying the algorithm, these properties must be preserved:
 
-1. **FP = 0.** Re-run the proof (`npm run fp0`) after any change to Steps 3 or 5; it must certify with 0 uncertified boxes. The probe batteries are not enough: the proof's lemmas depend on the constants, so a change can break FP = 0 in a hue region the batteries miss. Steps 4 and 6 stay inside the proof only while they can lower a score and never raise it (rules 5 and 6).
+1. **FP = 0.** Re-run the proof (`npm run fp0`) after any change to Steps 3 or 5; it must certify with 0 uncertified boxes. The Lean proof (`proofs/lean`) holds its own copy of the constants: update it to match and rebuild `OkcaFP0`. The probe batteries are not enough: the proof's lemmas depend on the constants, so a change can break FP = 0 in a hue region the batteries miss. Steps 4 and 6 stay inside the proof only while they can lower a score and never raise it (rules 5 and 6).
 
 2. **Achromatic anchors.** White/black = 20.9 in both directions. White/`#767676` = 3.9 in both directions. These are the calibration reference points. (White/black is 20.9, not 21, by design; see `CAP` and Section 4.)
 
