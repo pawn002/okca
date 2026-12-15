@@ -188,7 +188,8 @@ higher, for either observer.
 chromatic and achromatic pairs alike. The argument depends only on the
 closed-form structure and re-runs via `npm run fp0` after any constant change,
 so it is robust to future retuning. The Lean model holds its own copy of the
-constants, so a retune updates it too. CI (`.github/workflows/lean.yml`) builds
+constants, so a retune updates it too; `lean-constants.spec.ts` fails until
+the Lean model and the TS verifier match production exactly. CI (`.github/workflows/lean.yml`) builds
 the Lean sample boxes on pull requests that touch the proofs and runs the full
 Lean proof when those changes reach `main` or on demand; a sampled invariant
 test (`fp0-invariant.spec.ts`) runs on every change.

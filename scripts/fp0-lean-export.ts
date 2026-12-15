@@ -18,8 +18,14 @@ import { mkdirSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { Iv, addK, powK, div, colorIv, linearize, add, mulK, cbrt } from './interval';
 
+// Production constants (src/index.ts). lean-constants.spec.ts keeps them equal.
 const POL_K = 1.1;
-const B_TARGET = Math.pow(0.05, 1 - POL_K) * Math.sqrt(21 / 20.9);
+const CAP = 20.9;
+const CHROMA_K = 0.22;
+const C_THRESH = 0.15;
+const OPP_THETA_L = 9.4;
+
+const B_TARGET = Math.pow(0.05, 1 - POL_K) * Math.sqrt(21 / CAP);
 
 interface Cube { r: Iv; g: Iv; b: Iv }
 const seg = (lo: number, hi: number): Iv => ({ lo, hi });
@@ -66,7 +72,7 @@ function certB(c: Cube): number[] | null {
 }
 
 // Lemma A. cos/sin of θ_L as production computes them (LemmaABox.lean: cosθ, sinθ).
-const THETA_L = (9.4 * Math.PI) / 180;
+const THETA_L = (OPP_THETA_L * Math.PI) / 180;
 const COS = Math.cos(THETA_L);
 const SIN = Math.sin(THETA_L);
 const TQ_A = 1.0072921147119728; // LemmaABox.lean's rational stand-in for A(white)·σ
@@ -84,8 +90,8 @@ function certA(c: Cube): number[] | null {
   const b1 = 0.0259040371 * lc.hi + 0.7827717662 * mc.hi - 0.808675766 * sc.lo;
   const Lhi = 0.2104542553 * lc.hi + 0.793617785 * mc.hi - 0.0040720468 * sc.lo;
   const LH = Math.max(0, Math.ceil((Lhi + 1e-12) * 2 ** 32) / 2 ** 32);
-  const eLo = 1 + (0.22 * ((C.lo + a0 * COS + b0 * SIN) / 2)) / 0.15;
-  const eHi = 1 + (0.22 * ((C.hi + a1 * COS + b1 * SIN) / 2)) / 0.15;
+  const eLo = 1 + (CHROMA_K * ((C.lo + a0 * COS + b0 * SIN) / 2)) / C_THRESH;
+  const eHi = 1 + (CHROMA_K * ((C.hi + a1 * COS + b1 * SIN) / 2)) / C_THRESH;
   const yLo = 0.2126 * rl.lo + 0.7152 * gl.lo + 0.0722 * bl.lo;
   if (!(yLo + 0.05 > 1e-9)) return null;
   for (const Q of [64, 1024, 16384, 262144]) {
