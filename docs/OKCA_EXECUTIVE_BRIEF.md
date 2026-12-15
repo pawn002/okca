@@ -143,7 +143,8 @@ The guarantee is **verified for the full sRGB gamut**. The argument:
   $A(\text{white})$ and $B(\text{black})$, which gives
   $\text{OKCA} \le \text{WCAG}$. Each is
   confirmed by interval arithmetic over the sRGB cube with **0 uncertified boxes**
-  — a machine-checked proof over continuous regions, not a sample.
+  — a machine-checked proof over continuous regions, not a sample. The Lean proof
+  assistant re-checks both lemmas and every step from them to the final score.
 - **The background correction and the blue lift only lower scores.** Both raise the
   darker colour's effective luminance, which shrinks the ratio, so they need no new
   lemma.

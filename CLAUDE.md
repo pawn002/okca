@@ -22,7 +22,11 @@ anchor values (white/black = 20.9 both ways, white/#767676 = 3.9 both ways),
 the WCAG disagreement counts, and a chapter in `docs/HISTORY.md`. Probe test expectations
 (`probe-curated.spec.ts`, `probe-design-systems.spec.ts`), the oracle
 (`okca-oracle.spec.ts`), and the FP=0 verifier (`npm run fp0`, which must
-still certify with 0 uncertified boxes) must also be updated/re-run.
+still certify with 0 uncertified boxes) must also be updated/re-run. The Lean
+proof in `proofs/lean` holds its own copy of the constants (`LemmaABox.lean`,
+`LemmaBBox.lean`, `OkcaFP0.lean`, `scripts/fp0-lean-export.ts`): update it, run
+`npm run fp0:lean-export -- --all`, then `lake build OkcaFP0` in `proofs/lean`
+(about 7 CPU-hours).
 
 ## Current state vs history
 

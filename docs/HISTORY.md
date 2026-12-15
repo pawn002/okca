@@ -298,6 +298,24 @@ more. A strict box test in the verifier could have recovered the strict claim.
 It was not pursued: FP=0 only needs $\le$, and the cap's real job is the slack
 that lets the white and black corners certify. The docs now state $\le$.
 
+A pilot then asked whether the interval lemmas themselves could move into Lean.
+The verifier exports each certified box with the floats it computed for the
+non-rational steps, and Lean re-checks them in exact rational arithmetic by
+comparing whole-number powers. One box worked, then 1,000 in about 35 seconds,
+then all of lemma B: 135,831 boxes joined through the verifier's split tree,
+about 3.3 CPU-hours. The certificates are generated, not committed. Along the
+way Lean proved the sRGB curve increasing: it jumps up by about $2.3 \times 10^{-9}$
+at its knee, which the verifier had assumed without checking.
+
+Lemma A followed. Its exponent depends on hue through Oklab $a$ and $b$, so its
+certificates carry chroma and the exponent's bounds as fractions, and the
+exporter splits a box further until its certificate passes: 83,003 boxes, about
+3.6 CPU-hours. Near white a box's bound on $L$ can exceed 1, where a larger
+exponent raises $L^{\text{exp}}$; the TS verifier clamps $L$ at 1 there, and Lean
+uses the exponent's upper bound instead. With both lemmas proved, one Lean
+theorem, `fp0_srgb`, states $\text{OKCA} \le \text{WCAG}$ for every pair of sRGB
+colours, from the box certificates to the published score.
+
 ## What's ahead
 
 Open questions, roughly in order of how much they would change:
@@ -327,8 +345,8 @@ Open questions, roughly in order of how much they would change:
   only link between contrast and type. A fuller mapping was set aside at 1.0
   ([#11](https://github.com/pawn002/okca/issues/11)) and has not been revisited.
 
-- **The interval lemmas in Lean.** The verifier could export its certified
-  boxes for Lean to re-check with exact arithmetic, removing the remaining
-  trust in `scripts/interval.ts`.
+- **One copy of the constants.** The Lean model copies OKCA's constants by
+  hand, so a retune must update `src/index.ts`, `scripts/fp0-proof.ts` and
+  `proofs/lean` together. Generating the Lean constants would remove the risk.
 
 New work adds a chapter here when it settles, whether it is adopted or not.

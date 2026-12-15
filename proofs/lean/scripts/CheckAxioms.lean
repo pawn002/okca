@@ -4,3 +4,9 @@ import OkcaProofs
 #print axioms Okca.fp0_step5
 #print axioms Okca.anchor_identity
 #print axioms Okca.veil_lowers
+#print axioms Okca.LemmaB.certB_sound
+#print axioms Okca.LemmaB.Samples.median
+#print axioms Okca.LemmaA.certA_sound
+#print axioms Okca.LemmaA.lemmaA_of_good
+#print axioms Okca.LemmaA.Samples.deepest
+#print axioms Okca.LemmaB.lemmaB_of_good

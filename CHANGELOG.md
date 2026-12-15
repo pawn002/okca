@@ -14,6 +14,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Added
 
 - `proofs/lean`: a Lean 4 formalisation of the FP=0 argument from the two interval-verified lemmas to the published score.
+- Both FP=0 lemmas machine-checked in Lean over the whole sRGB cube, and `fp0_srgb` stating `OKCA ≤ WCAG` for every sRGB pair: `npm run fp0:lean-export -- --all` exports box certificates (83,003 for lemma A, 135,831 for lemma B) and `lake build OkcaFP0` re-checks each in exact arithmetic.
 
 ## [3.0.0] - 2026-11-18
 
