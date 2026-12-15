@@ -316,6 +316,15 @@ uses the exponent's upper bound instead. With both lemmas proved, one Lean
 theorem, `fp0_srgb`, states $\text{OKCA} \le \text{WCAG}$ for every pair of sRGB
 colours, from the box certificates to the published score.
 
+The proof then had one silent failure left. The Lean model and the TS verifier
+copy OKCA's constants by hand, so a retune that missed a copy would leave both
+proofs passing for an algorithm OKCA no longer runs. Generating the copies was
+weighed and set aside for now: the Lean literals are exact fractions, and its
+two angle constants are the doubles production computes, which a generator
+would have to reproduce. A test (`lean-constants.spec.ts`) reads every copy
+instead and compares it as an exact fraction with `src/`. Changing any one
+constant in any one copy fails it.
+
 ## What's ahead
 
 Open questions, roughly in order of how much they would change:
@@ -345,8 +354,8 @@ Open questions, roughly in order of how much they would change:
   only link between contrast and type. A fuller mapping was set aside at 1.0
   ([#11](https://github.com/pawn002/okca/issues/11)) and has not been revisited.
 
-- **One copy of the constants.** The Lean model copies OKCA's constants by
-  hand, so a retune must update `src/index.ts`, `scripts/fp0-proof.ts` and
-  `proofs/lean` together. Generating the Lean constants would remove the risk.
+- **One copy of the constants.** A retune still edits `src/`, `scripts/` and
+  `proofs/lean` by hand. `lean-constants.spec.ts` catches a missed copy;
+  generating the copies would remove the hand edits.
 
 New work adds a chapter here when it settles, whether it is adopted or not.
