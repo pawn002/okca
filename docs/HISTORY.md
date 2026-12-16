@@ -325,6 +325,17 @@ would have to reproduce. A test (`lean-constants.spec.ts`) reads every copy
 instead and compares it as an exact fraction with `src/`. Changing any one
 constant in any one copy fails it.
 
+The last step put the whole score in Lean, not just the two lemmas. `Score.lean`
+writes out every step of `contrast()`. It proves the four achromatic anchors
+publish as 20.9 and 3.9, and every score lies in $[1, 21]$. No box search was
+needed: black's Oklab values are exactly 0, white's lie within $10^{-7}$ of
+$(1, 0, 0)$, and every grey is white scaled by one cube root. A few rational
+bounds per step then place each score well inside its rounding interval. One
+input needed care: `#767676`'s $L$ sits only $7 \times 10^{-12}$ above
+`IND_REF_L`. The proof doesn't decide which side it falls on: background
+induction stays within $2 \times 10^{-4}$ of 1 either way, and the score keeps
+its margin.
+
 ## What's ahead
 
 Open questions, roughly in order of how much they would change:
@@ -357,5 +368,8 @@ Open questions, roughly in order of how much they would change:
 - **One copy of the constants.** A retune still edits `src/`, `scripts/` and
   `proofs/lean` by hand. `lean-constants.spec.ts` catches a missed copy;
   generating the copies would remove the hand edits.
+- **Polarity symmetry in Lean.** On backgrounds at least as light as
+  `#767676`, achromatic pairs score the same both ways round. The Lean model
+  could prove it for every grey, not only the anchors.
 
 New work adds a chapter here when it settles, whether it is adopted or not.

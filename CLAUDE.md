@@ -24,7 +24,9 @@ the WCAG disagreement counts, and a chapter in `docs/HISTORY.md`. Probe test exp
 (`okca-oracle.spec.ts`), and the FP=0 verifier (`npm run fp0`, which must
 still certify with 0 uncertified boxes) must also be updated/re-run. The Lean
 proof in `proofs/lean` holds its own copy of the constants (`LemmaABox.lean`,
-`LemmaBBox.lean`, `OkcaFP0.lean`, `scripts/fp0-lean-export.ts`): update it, run
+`LemmaBBox.lean`, `Score.lean`, `OkcaFP0.lean`, `scripts/fp0-lean-export.ts`).
+`Score.lean` proves the achromatic anchors, so a change to them means changing
+its bounds too. To update the proof, edit those files, run
 `npm run fp0:lean-export -- --all`, then `lake build OkcaFP0` in `proofs/lean`
 (about 7 CPU-hours). `lean-constants.spec.ts` fails until every copy (Lean, the
 TS verifier in `scripts/`, the exporter) matches `src/index.ts` and

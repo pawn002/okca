@@ -86,6 +86,8 @@ const prod: Record<string, Q> = {};
 for (const m of INDEX.matchAll(/^const ([A-Z_]+)\s*=\s*(-?[\d.]+);/gm)) prod[m[1]] = dec(m[2]);
 const POL_K = prod.POL_K, CAP = prod.CAP, CHROMA_K = prod.CHROMA_K;
 const C_THRESH = prod.C_THRESH, OPP_THETA_L = prod.OPP_THETA_L;
+const OPP_THETA_D = prod.OPP_THETA_D, OPP_K_D = prod.OPP_K_D;
+const IND_Z = prod.IND_Z, IND_REF_L = prod.IND_REF_L, FLARE = prod.FLARE, FLARE_K = prod.FLARE_K;
 
 // WCAG 2's relative luminance: 0.2126 R + 0.7152 G + 0.0722 B, offset 0.05.
 const WCAG_Y = ['0.2126', '0.7152', '0.0722'].map(dec);
@@ -111,7 +113,8 @@ const thetaRad = (Number(OPP_THETA_L.n) / Number(OPP_THETA_L.d) * Math.PI) / 180
 
 describe('production constants parse', () => {
   it('finds the constants the proofs depend on', () => {
-    for (const k of ['POL_K', 'CAP', 'CHROMA_K', 'C_THRESH', 'OPP_THETA_L']) expect(prod[k]).toBeDefined();
+    for (const k of ['POL_K', 'CAP', 'CHROMA_K', 'C_THRESH', 'OPP_THETA_L', 'OPP_THETA_D', 'OPP_K_D',
+      'IND_Z', 'IND_REF_L', 'FLARE', 'FLARE_K']) expect(prod[k]).toBeDefined();
     expect(M1).toHaveLength(9);
     expect(M2).toHaveLength(9);
   });
@@ -121,6 +124,7 @@ describe('production constants parse', () => {
 
 const LEAN_B = read('proofs/lean/OkcaProofs/LemmaBBox.lean');
 const LEAN_A = read('proofs/lean/OkcaProofs/LemmaABox.lean');
+const LEAN_S = read('proofs/lean/OkcaProofs/Score.lean');
 
 describe('Lean model (proofs/lean) matches production', () => {
   it('sRGB transfer curve (lin)', () => {
@@ -169,14 +173,20 @@ describe('Lean model (proofs/lean) matches production', () => {
     expectQ(lean(m[2]), C_THRESH);
   });
 
-  it('cos and sin of OPP_THETA_L are the doubles production computes', () => {
-    for (const [name, want] of [['cosθ', Math.cos(thetaRad)], ['sinθ', Math.sin(thetaRad)]] as const) {
-      const m = grab(LEAN_A, new RegExp(String.raw`def ${name} : ℚ := (\d+) \/ (\d+)`), name);
-      const n = BigInt(m[1]), d = BigInt(m[2]);
+  it('cos and sin of OPP_THETA_L and OPP_THETA_D are the doubles production computes', () => {
+    const rad = (deg: Q) => (Number(deg.n) / Number(deg.d) * Math.PI) / 180;
+    for (const [src, name, want] of [
+      [LEAN_A, 'cosθ', Math.cos(thetaRad)], [LEAN_A, 'sinθ', Math.sin(thetaRad)],
+      [LEAN_S, 'cosD', Math.cos(rad(OPP_THETA_D))], [LEAN_S, 'sinD', Math.sin(rad(OPP_THETA_D))],
+    ] as const) {
+      const m = grab(src, new RegExp(String.raw`def ${name} : ℚ := (-?\d+) \/ (\d+)`), name);
+      const d = BigInt(m[2]);
+      const n = BigInt(m[1]) < 0n ? -BigInt(m[1]) : BigInt(m[1]);
+      const sign = m[1].startsWith('-') ? -1 : 1;
       // A power-of-two denominator and a numerator under 2^53 make n/d exact in a double.
       expect(d & (d - 1n)).toBe(0n);
       expect(n < 2n ** 53n).toBe(true);
-      expect(Number(n) / Number(d)).toBe(want);
+      expect(sign * Number(n) / Number(d)).toBe(want);
     }
   });
 
@@ -208,6 +218,60 @@ describe('Lean model (proofs/lean) matches production', () => {
     // lemmaA, lemmaB, fp0_srgb, TA_eq and T_eq all state POL_K and CAP.
     expect(ks).toBeGreaterThanOrEqual(5);
     expect(caps).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('Lean score model (Score.lean) matches contrast()', () => {
+  const F = FRAC;
+  const pow = (p: string, q: string) => lean(`${p} / ${q}`);
+
+  it("Step 3's exponent uses CHROMA_K and C_THRESH", () => {
+    const m = grab(leanDef(LEAN_S, 'lighterY'),
+      new RegExp(String.raw`1 \+ (${F}) \* wt a b cosθ sinθ \/ \((${F})\)`), 'lighterY');
+    expectQ(lean(m[1]), CHROMA_K);
+    expectQ(lean(m[2]), C_THRESH);
+  });
+
+  it('background induction uses IND_Z and IND_REF_L', () => {
+    const m = grab(leanDef(LEAN_S, 'induction'), new RegExp(
+      String.raw`min 1 \(\((${F}) \+ bL \^ \(\((\d+) : ℝ\) \/ (\d+)\)\) \/\s*\((${F}) \+ \((${F}) : ℝ\) \^ \(\((\d+) : ℝ\) \/ (\d+)\)\)\)`),
+    'induction');
+    expectQ(lean(m[1]), IND_Z);
+    expectQ(pow(m[2], m[3]), dec('1.5'));
+    expectQ(lean(m[4]), IND_Z);
+    expectQ(lean(m[5]), IND_REF_L);
+    expectQ(pow(m[6], m[7]), dec('1.5'));
+  });
+
+  it("Step 4's darker lift uses OPP_K_D and C_THRESH", () => {
+    const m = grab(leanDef(LEAN_S, 'darkerY'),
+      new RegExp(String.raw`3 \* s \/ \(1 \+ (${F}) \* wt a b cosD sinD \/ \((${F})\)\)`), 'darkerY');
+    expectQ(lean(m[1]), OPP_K_D);
+    expectQ(lean(m[2]), C_THRESH);
+  });
+
+  it('Step 5 uses CAP, POL_K and the 0.05 offset', () => {
+    const m = grab(leanDef(LEAN_S, 'ratio'), new RegExp(
+      String.raw`(${F}) \* \(\(lY \+ (${F})\) \/ \(dY \+ (${F})\) \/ 21\) \^ \(\((\d+) : ℝ\) \/ (\d+)\)`), 'ratio');
+    expectQ(lean(m[1]), CAP);
+    expectQ(lean(m[2]), WCAG_OFFSET);
+    expectQ(lean(m[3]), WCAG_OFFSET);
+    expectQ(pow(m[4], m[5]), POL_K);
+  });
+
+  it('the flare ceiling uses CAP, FLARE and FLARE_K', () => {
+    const m = grab(leanDef(LEAN_S, 'ceiling'), new RegExp(
+      String.raw`(${F}) \* \(\(lL \^ 3 \+ (${F})\) \/ \(dL \^ 3 \+ (${F})\) \/ \(\(1 \+ (${F})\) \/ \((${F})\)\)\) \^ \(\((\d+) : ℝ\) \/ (\d+)\)`),
+    'ceiling');
+    expectQ(lean(m[1]), CAP);
+    for (const i of [2, 3, 4, 5]) expectQ(lean(m[i]), FLARE);
+    expectQ(pow(m[6], m[7]), FLARE_K);
+  });
+
+  it('the equal-lightness cut matches production', () => {
+    const p = grab(INDEX, /Math\.abs\(tL - bL\) < (\d+)e-(\d+)\)/, 'cut in index.ts');
+    const m = grab(leanDef(LEAN_S, 'core'), new RegExp(String.raw`\|tL - bL\| < (${F}) then 1`), 'core');
+    expectQ(lean(m[1]), q(BigInt(p[1]), 10n ** BigInt(p[2])));
   });
 });
 

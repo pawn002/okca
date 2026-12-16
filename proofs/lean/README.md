@@ -45,13 +45,31 @@ The model follows `src/index.ts`: L clamped at 0, cos θ_L and sin θ_L as the
 doubles production computes, no clamp on the opponent weight. It holds its own
 copy of OKCA's constants, so a retune must update it.
 
+## The published score
+
+`OkcaProofs/Score.lean` models all of `contrast()` (default observer): Steps 1–6
+and the final clamp, before rounding to one decimal. It proves:
+
+- `score_range`: every score lies in [1, 21].
+- `white_black`, `black_white`: white and black score in [20.86, 20.9], both
+  ways round, so both publish as 20.9.
+- `white_grey`, `grey_white`: white and `#767676` score in [3.855, 3.9], both
+  ways round, so both publish as 3.9.
+
+Black's Oklab values are exactly 0, white's are within 10⁻⁷ of (1, 0, 0), and a
+grey's are white's scaled by ∛lin(x), so the anchors need no box search: a few
+rational bounds per step suffice, and the file builds in seconds.
+
+`src/__tests__/lean-constants.spec.ts` fails if any constant in the Lean model
+(here or in the lemma files) differs from `src/index.ts` or `src/transforms.ts`.
+
 ## Build
 
 ```sh
 # install elan: https://github.com/leanprover/elan
 cd proofs/lean
 lake exe cache get   # prebuilt Mathlib
-lake build              # FP0 skeleton, box models, samples (minutes)
+lake build              # FP0 skeleton, box models, samples, score (minutes)
 npm run fp0:lean-export -- --all   # from the repo root
 lake build OkcaFP0      # both lemmas and fp0_srgb (about 7 CPU-hours)
 ```
