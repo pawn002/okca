@@ -241,6 +241,8 @@ describe('Lean score model (Score.lean) matches contrast()', () => {
     expectQ(lean(m[4]), IND_Z);
     expectQ(lean(m[5]), IND_REF_L);
     expectQ(pow(m[6], m[7]), dec('1.5'));
+    const r = grab(leanDef(LEAN_S, 'refL'), new RegExp(String.raw`:= (${F})`), 'refL');
+    expectQ(lean(r[1]), IND_REF_L);
   });
 
   it("Step 4's darker lift uses OPP_K_D and C_THRESH", () => {
