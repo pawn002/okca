@@ -288,7 +288,7 @@ Since $L^3 \approx Y_{\text{WCAG}}$ for greys (up to floating-point precision of
 | white on `#767676` | L-o-D | 3.9 |
 | `#767676` on white | D-o-L | 3.9 |
 
-All four are machine-checked in Lean (`proofs/lean/OkcaProofs/Score.lean`), which models the whole of `contrast()` before rounding. White and black score between 20.86 and 20.9, and white and `#767676` between 3.855 and 3.9, both ways round. The same file proves every score lies in $[1, 21]$.
+All four are machine-checked in Lean (`proofs/lean/OkcaProofs/Score.lean`), which models the whole of `contrast()` before rounding. White and black score between 20.86 and 20.9, and white and `#767676` between 3.855 and 3.9, both ways round. The same file proves every score lies in $[1, 21]$, that any pair, chromatic included, scores the same both ways round when both colours are at least as light as `#767676`, and that light on dark never scores above dark on light.
 
 The WCAG AA boundary grey (`#767676`) fails AA under OKCA in both polarities.
 

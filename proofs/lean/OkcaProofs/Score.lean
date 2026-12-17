@@ -18,6 +18,9 @@ Proved here:
   ways round, so both publish as 20.9.
 * `white_grey`, `grey_white`: white and `#767676` score in [3.855, 3.9], both
   ways round, so both publish as 3.9.
+* `score_swap`: swapping foreground and background leaves the score unchanged
+  when both colours' L is at least `IND_REF_L`.
+* `score_polarity`: light on dark never scores above the same pair swapped.
 
 The anchors rest on three facts about the colours: black's Oklab values are
 exactly 0; white's L lies within 10⁻⁸ of 1 and its a and b within 10⁻⁷ of 0;
@@ -435,5 +438,126 @@ theorem grey_white :
   unfold score core
   rw [ite_eq_right (not_lt.mpr (by rw [abs_of_nonpos (by linarith)]; linarith)), ite_eq_left (by linarith)]
   exact wg_core w0 w1 wa wb g0 g1 ga gb s0 s1
+
+/-! ## Polarity
+
+Swapping foreground and background changes one input only: the background
+lightness that background induction reads. Everything else follows which colour
+is lighter. So the score is the same both ways round when induction leaves both
+orders at s = 1, and otherwise light-on-dark scores at most dark-on-light. -/
+
+/-- `IND_REF_L`, `#767676`'s Oklab L. -/
+noncomputable def refL : ℝ := 5658363271 / 10000000000
+
+theorem induction_one {x : ℝ} (h : refL ≤ x) : induction x = 1 := by
+  unfold induction
+  apply min_eq_left
+  have hr : (0 : ℝ) ≤ (5658363271 / 10000000000 : ℝ) ^ ((3 : ℝ) / 2) :=
+    Real.rpow_nonneg (by norm_num) _
+  have hx : (5658363271 / 10000000000 : ℝ) ^ ((3 : ℝ) / 2) ≤ x ^ ((3 : ℝ) / 2) :=
+    Real.rpow_le_rpow (by norm_num) h (by norm_num)
+  rw [le_div_iff₀ (by positivity)]
+  linarith
+
+theorem induction_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) : induction x ≤ induction y := by
+  unfold induction
+  apply min_le_min le_rfl
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  linarith [Real.rpow_le_rpow hx hxy (show (0 : ℝ) ≤ 3 / 2 by norm_num)]
+
+/-- The opponent weight is never negative when cos² + sin² ≤ 1. -/
+theorem wt_nonneg (a b : ℝ) {c s : ℝ} (hcs : c ^ 2 + s ^ 2 ≤ 1) : 0 ≤ wt a b c s := by
+  have h0 : 0 ≤ a ^ 2 + b ^ 2 := by positivity
+  have hm := mul_le_mul_of_nonneg_left hcs h0
+  have hsq : (a * c + b * s) ^ 2 ≤ a ^ 2 + b ^ 2 := by nlinarith [sq_nonneg (a * s - b * c)]
+  have := neg_abs_le (a * c + b * s)
+  have := Real.abs_le_sqrt hsq
+  unfold wt
+  linarith
+
+/-- Production's `Math.cos` and `Math.sin` of `OPP_THETA_D` satisfy cos² + sin² ≤ 1 exactly. -/
+theorem cosD_sinD : ((cosD : ℚ) : ℝ) ^ 2 + ((sinD : ℚ) : ℝ) ^ 2 ≤ 1 := by
+  simp only [cosD, sinD]; push_cast; norm_num
+
+/-- A larger s lowers the darker proxy, for L in [0, 1] and s > 0. -/
+theorem darkerY_anti {L a b s s' : ℝ} (hL0 : 0 ≤ L) (hL1 : L ≤ 1) (hs : 0 < s) (hss : s ≤ s') :
+    darkerY L a b s' ≤ darkerY L a b s := by
+  unfold darkerY
+  set eD := 1 + 13 / 200 * wt a b cosD sinD / (3 / 20) with heD
+  have hw := wt_nonneg a b cosD_sinD
+  have hpos : 0 < eD := by
+    rw [heD]; linarith [div_nonneg (mul_nonneg (show (0 : ℝ) ≤ 13 / 200 by norm_num) hw)
+      (show (0 : ℝ) ≤ 3 / 20 by norm_num)]
+  have ht : 3 * s / eD ≤ 3 * s' / eD := div_le_div_of_nonneg_right (by linarith) hpos.le
+  rcases hL0.lt_or_eq with hL | hL
+  · exact Real.rpow_le_rpow_of_exponent_ge hL hL1 ht
+  · subst hL
+    rw [Real.zero_rpow (div_pos (by linarith) hpos).ne',
+      Real.zero_rpow (div_pos (by linarith) hpos).ne']
+
+/-- Step 5 falls as the darker proxy rises. -/
+theorem ratio_anti {lY dY dY' : ℝ} (hl : 0 ≤ lY) (hd : 0 ≤ dY) (hdd : dY ≤ dY') :
+    ratio lY dY' ≤ ratio lY dY := by
+  unfold ratio
+  have h : (lY + 1 / 20) / (dY' + 1 / 20) / 21 ≤ (lY + 1 / 20) / (dY + 1 / 20) / 21 :=
+    div_le_div_of_nonneg_right
+      (div_le_div_of_nonneg_left (by linarith) (by linarith) (by linarith)) (by norm_num)
+  have h0 : 0 ≤ (lY + 1 / 20) / (dY' + 1 / 20) / 21 :=
+    div_nonneg (div_nonneg (by linarith) (by linarith)) (by norm_num)
+  have := Real.rpow_le_rpow h0 h (show (0 : ℝ) ≤ 11 / 10 by norm_num)
+  linarith
+
+theorem lighterY_nonneg {L a b : ℝ} (hL : 0 ≤ L) : 0 ≤ lighterY L a b := by
+  unfold lighterY; exact pow_nonneg (Real.rpow_nonneg hL _) 3
+
+theorem core_cut_swap (tL bL : ℝ) : |tL - bL| < 1 / 1000000 ↔ |bL - tL| < 1 / 1000000 := by
+  rw [abs_sub_comm]
+
+/-- The score is the same both ways round when the darker colour's L is at least
+`IND_REF_L`, for any Oklab inputs. -/
+theorem core_swap (tL ta tb bL ba bb : ℝ) (ht : refL ≤ tL) (hb : refL ≤ bL) :
+    core tL ta tb bL ba bb = core bL ba bb tL ta tb := by
+  unfold core
+  rw [induction_one ht, induction_one hb]
+  by_cases hc : |tL - bL| < 1 / 1000000
+  · rw [ite_eq_left hc, ite_eq_left ((core_cut_swap tL bL).mp hc)]
+  rw [ite_eq_right hc, ite_eq_right (fun h => hc ((core_cut_swap tL bL).mpr h))]
+  have hne : tL ≠ bL := fun h => hc (by rw [h, sub_self, abs_zero]; norm_num)
+  rcases lt_or_gt_of_ne hne with h | h
+  · rw [ite_eq_left h.le, ite_eq_right (not_le.mpr h)]
+  · rw [ite_eq_right (not_le.mpr h), ite_eq_left h.le]
+
+/-- Light on dark never scores above dark on light: with the foreground at least as
+light as the background, swapping them can only raise the score. -/
+theorem core_polarity (tL ta tb bL ba bb : ℝ) (hb : 0 ≤ bL) (hbt : bL ≤ tL) :
+    core tL ta tb bL ba bb ≤ core bL ba bb tL ta tb := by
+  unfold core
+  by_cases hc : |tL - bL| < 1 / 1000000
+  · rw [ite_eq_left hc, ite_eq_left ((core_cut_swap tL bL).mp hc)]
+  rw [ite_eq_right hc, ite_eq_right (fun h => hc ((core_cut_swap tL bL).mpr h))]
+  have hlt : bL < tL := lt_of_le_of_ne hbt (fun h => hc (by rw [h, sub_self, abs_zero]; norm_num))
+  rw [ite_eq_right (not_le.mpr hlt), ite_eq_left hbt]
+  have hd : darkerY bL ba bb (induction tL) ≤ darkerY bL ba bb (induction bL) := by
+    rcases le_or_gt refL bL with hr | hr
+    · rw [induction_one hr, induction_one (hr.trans hbt)]
+    · exact darkerY_anti hb (by unfold refL at hr; linarith) (induction_pos hb)
+        (induction_mono hb hbt)
+  have hd0 : 0 ≤ darkerY bL ba bb (induction tL) := Real.rpow_nonneg hb _
+  have hr := ratio_anti (lighterY_nonneg (hb.trans hbt) (a := ta) (b := tb)) hd0 hd
+  exact max_le_max le_rfl (min_le_min le_rfl (min_le_min hr le_rfl))
+
+theorem okL_nonneg (r g b : ℝ) : 0 ≤ okL r g b := by rw [okL_eq]; exact le_max_left _ _
+
+/-- For sRGB colours: swapping foreground and background leaves the score unchanged
+when both colours' L is at least `IND_REF_L`. -/
+theorem score_swap (fr fg fb br bg bb : ℝ) (hf : refL ≤ okL fr fg fb) (hb : refL ≤ okL br bg bb) :
+    score fr fg fb br bg bb = score br bg bb fr fg fb :=
+  core_swap _ _ _ _ _ _ hf hb
+
+/-- For sRGB colours: a lighter foreground on a darker background never scores above
+the same pair swapped. -/
+theorem score_polarity (fr fg fb br bg bb : ℝ) (h : okL br bg bb ≤ okL fr fg fb) :
+    score fr fg fb br bg bb ≤ score br bg bb fr fg fb :=
+  core_polarity _ _ _ _ _ _ (okL_nonneg _ _ _) h
 
 end Okca.Score

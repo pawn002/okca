@@ -55,6 +55,12 @@ and the final clamp, before rounding to one decimal. It proves:
   ways round, so both publish as 20.9.
 - `white_grey`, `grey_white`: white and `#767676` score in [3.855, 3.9], both
   ways round, so both publish as 3.9.
+- `score_swap`: swapping foreground and background leaves the score unchanged
+  when both colours' Oklab L is at least `IND_REF_L` (`#767676`'s), for any
+  colours, chromatic included.
+- `score_polarity`: light on dark never scores above dark on light for the same
+  pair. Swapping changes only the lightness background induction reads, and a
+  darker background can only lower the score.
 
 Black's Oklab values are exactly 0, white's are within 10⁻⁷ of (1, 0, 0), and a
 grey's are white's scaled by ∛lin(x), so the anchors need no box search: a few

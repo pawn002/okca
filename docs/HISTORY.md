@@ -336,6 +336,16 @@ input needed care: `#767676`'s $L$ sits only $7 \times 10^{-12}$ above
 induction stays within $2 \times 10^{-4}$ of 1 either way, and the score keeps
 its margin.
 
+Polarity followed in the same file, and turned out wider than planned. The aim
+was symmetry for greys. But swapping foreground and background changes only the
+lightness that background induction reads; every other step follows which
+colour is lighter. So the proof holds for any pair, chromatic included: the
+score is the same both ways round when both colours are at least as light as
+`#767676`, and light on dark never scores higher otherwise. The second part
+needs the darker colour's exponent to stay positive, which holds because
+production's cosine and sine of each hue angle satisfy
+$\cos^2 + \sin^2 \le 1$ exactly, so the opponent weight is never negative.
+
 ## What's ahead
 
 Open questions, roughly in order of how much they would change:
@@ -368,8 +378,5 @@ Open questions, roughly in order of how much they would change:
 - **One copy of the constants.** A retune still edits `src/`, `scripts/` and
   `proofs/lean` by hand. `lean-constants.spec.ts` catches a missed copy;
   generating the copies would remove the hand edits.
-- **Polarity symmetry in Lean.** On backgrounds at least as light as
-  `#767676`, achromatic pairs score the same both ways round. The Lean model
-  could prove it for every grey, not only the anchors.
 
 New work adds a chapter here when it settles, whether it is adopted or not.

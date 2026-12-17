@@ -15,3 +15,5 @@ import OkcaProofs
 #print axioms Okca.Score.black_white
 #print axioms Okca.Score.white_grey
 #print axioms Okca.Score.grey_white
+#print axioms Okca.Score.score_swap
+#print axioms Okca.Score.score_polarity

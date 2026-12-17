@@ -15,7 +15,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - `proofs/lean`: a Lean 4 formalisation of the FP=0 argument from the two interval-verified lemmas to the published score.
 - Both FP=0 lemmas machine-checked in Lean over the whole sRGB cube, and `fp0_srgb` stating `OKCA ≤ WCAG` for every sRGB pair: `npm run fp0:lean-export -- --all` exports box certificates (83,003 for lemma A, 135,831 for lemma B) and `lake build OkcaFP0` re-checks each in exact arithmetic.
-- `proofs/lean/OkcaProofs/Score.lean`: the whole of `contrast()` in Lean, with proofs that every score lies in [1, 21] and that the four achromatic anchors publish as 20.9 (white/black) and 3.9 (white/`#767676`), both ways round.
+- `proofs/lean/OkcaProofs/Score.lean`: the whole of `contrast()` in Lean, with proofs that every score lies in [1, 21] that the four achromatic anchors publish as 20.9 (white/black) and 3.9 (white/`#767676`), both ways round, that any pair scores the same both ways round when both colours are at least as light as `#767676`, and that light on dark never scores above dark on light.
 - `lean-constants.spec.ts`: fails if the Lean model, the TS interval verifier or the certificate exporter holds a constant that differs from `src/index.ts` or `src/transforms.ts`, so a retune cannot leave a proof about an older algorithm passing.
 
 ## [3.0.0] - 2026-11-18
