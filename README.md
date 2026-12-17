@@ -85,7 +85,7 @@ okca.contrast('#fff', '#000');  // 20.9
 - **Zero dependencies:** pure TypeScript, no runtime deps
 - **Original and MIT-licensed:** free to use and embed
 
-*The guarantee is proven:* `OKCA ≤ WCAG` holds for every sRGB pair. The proof is machine-checked across the full gamut (`npm run fp0`; the argument is in [`docs/FP0_PROOF.md`](docs/FP0_PROOF.md)), and CI tests the bound on close to 200,000 sampled pairs on every change. OKCA's ceiling is 20.9, not 21, which gives the proof the slack to certify every colour, white and black included. The whole proof, from those checks to the published score, is also machine-checked in the Lean 4 proof assistant (`proofs/lean`).
+*The guarantee is proven:* `OKCA ≤ WCAG` holds for every sRGB pair. The proof is machine-checked across the full gamut (`npm run fp0`; the argument is in [`docs/FP0_PROOF.md`](docs/FP0_PROOF.md)), and CI tests the bound on close to 200,000 sampled pairs on every change. OKCA's ceiling is 20.9, not 21, which gives the proof the slack to certify every colour, white and black included. The whole proof, from those checks to the published score, is also machine-checked in the Lean 4 proof assistant ([`proofs/lean`](https://github.com/pawn002/okca/tree/main/proofs/lean)). Lean also proves that every score lies in [1, 21], that white/black publish as 20.9 and white/`#767676` as 3.9 both ways round, and the polarity property above: any pair scores the same both ways round when both colours are at least as light as `#767676`, and light on dark never scores higher than dark on light. CI re-runs the Lean proofs whenever they change, and a test fails if their copy of OKCA's constants drifts from the code.
 
 ## Validation
 
