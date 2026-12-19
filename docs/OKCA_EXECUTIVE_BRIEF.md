@@ -14,9 +14,9 @@ scale and the same AA/AAA thresholds, with no new compliance vocabulary. Its key
 property is safety: **it is never more permissive than WCAG.** Every score lands at or
 below the WCAG score for the same pair, so a pair that clears OKCA always clears WCAG.
 That property is verified across the full sRGB gamut (an exact identity plus
-interval-checked lemmas, `docs/FP0_PROOF.md`). A 1,249-pair audit across Tailwind, GOV.UK
-Design System, and USWDS found zero false passes and flagged 105 pairs that WCAG passes
-and OKCA does not. Most sit on or near the AA line, with little margin against the
+interval-checked lemmas, `docs/FP0_PROOF.md`). A 1,249-pair audit, 1,142 of them from Tailwind,
+GOV.UK Design System, and USWDS, found zero false passes and flagged 105 design-system
+pairs that WCAG passes and OKCA does not. Most sit on or near the AA line, with little margin against the
 conditions they will be read in.
 
 ---
