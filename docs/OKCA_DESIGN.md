@@ -19,7 +19,7 @@ It reduces a pair to two luminances, so it ignores hue, the background, and whic
 
 3. **Fragile passes on near-black backgrounds.** On a near-black background the ratio gets most of its value from the near-zero denominator, the term stray light erodes first. A just-passing grey on black keeps a ratio of 3.1 when the flare allowance doubles; a just-passing grey on white keeps 4.5 ([`MIDTONE_SURVEY_FINDINGS.md`](research/MIDTONE_SURVEY_FINDINGS.md)). OKCA caps each score at what the pair keeps under that doubled allowance (Step 6, §7): `#888888` on black scores 3.7 where WCAG gives 5.9.
 
-4. **Polarity.** WCAG scores `A on B` and `B on A` identically. Reading studies find dark text on a light background reads at least as well for younger and older adults (§7), and the background correction above means light text on a dark background needs a little more contrast. So OKCA scores both directions the same unless the darker colour is darker than `#767676`, where light-on-dark scores a little lower. Eyes that scatter light, as with cataract, are the exception: for them a bright background veils the text. An experimental scatter observer scores for that eye (§7).
+4. **Polarity.** WCAG scores `A on B` and `B on A` identically. Reading studies find dark text on a light background reads better for younger and older adults (§7), and the background correction above means light text on a dark background needs a little more contrast. So OKCA scores both directions the same unless the darker colour is darker than `#767676`, where light-on-dark scores a little lower. Eyes that scatter light, as with cataract, are the exception: for them a bright background veils the text. An experimental scatter observer scores for that eye (§7).
 
 Every correction keeps OKCA **never more permissive than WCAG**: every score is at or below the WCAG score for the same pair, so OKCA never tells a designer a pair is safe when WCAG says it fails. It keeps WCAG's scale and its 4.5 and 7.0 thresholds, so it drops in where a WCAG check runs today. What it leaves to other tools, including viewing conditions, text size and the extra contrast saturated backgrounds can appear to have, is in §10.
 
@@ -34,7 +34,7 @@ OKCA processes a foreground/background color pair in six steps:
 5. **Apply the power-curve scaling.** Form a raw ratio from the two luminance proxies, then scale it with one power curve and one cap, `CAP` = 20.9, in both polarities. Polarity differences come from Step 4's background induction, not from this step.
 6. **Apply the flare-robustness ceiling.** Re-run the same curve on the uncompressed $L^3$ proxies with twice WCAG's flare allowance, and keep the lower of the two scores. Binds only where the ratio leans on a near-black darker element. Output is in $[1, 21]$.
 
-Sections 3–7 cover each step in depth. Section 4 proves FP = 0 for every sRGB pair.
+Section 3 covers the $L^3$ input and Step 4's background induction; Section 4 proves FP = 0 for every sRGB pair; Section 5 covers Step 3's penalty and Step 4's darker lift; Section 6, grey pairs; Section 7, Steps 5 and 6.
 
 ---
 
@@ -65,8 +65,6 @@ w = \frac{C + a \cos\theta + b \sin\theta}{2}
 $$
 
 which is $C$ in direction $\theta$, $C/2$ at 90° from it and $0$ opposite. It is linear in $a$ and $b$, with no hue ranges or conditions on hue angle. It depends on hue because colour-vision deficiency does: dichromats lose much of the contrast of reds, oranges and magentas, and little of greens, blues and purples ([`CVD_FINDINGS.md`](research/CVD_FINDINGS.md)). The lighter element's direction, $9.4°$, is the loss-weighted direction of that loss ([`OPPONENT_AXIS_FINDINGS.md`](research/OPPONENT_AXIS_FINDINGS.md)), essentially Oklab's $+a$ axis: the red end of the red–green opponent channel that protans and deutans lose. The darker element's direction, $267°$, is where OKCA's own scores need a lift to stay at or below a dichromat's ([`DARKER_LIFT_FINDINGS.md`](research/DARKER_LIFT_FINDINGS.md)), essentially Oklab's $-b$ axis.
-
-FP = 0 comes from the cap below 21 and two proven single-colour bounds (see [Section 4](#4-the-fp--0-guarantee)).
 
 ### 2.5 Original and MIT-Licensed
 
@@ -141,8 +139,9 @@ FP = 0 means that for **every** input pair the final OKCA score is at most the
 WCAG ratio, so OKCA never approves a pair WCAG rejects. This holds **by
 construction across the full sRGB gamut**: an exact algebraic identity plus two
 interval-verified single-colour lemmas (summarised below; full argument in
-[`docs/FP0_PROOF.md`](FP0_PROOF.md)). The building blocks (Steps 3 and 5 below)
-are individually deductive; the identity ties them together.
+[`docs/FP0_PROOF.md`](FP0_PROOF.md)). Steps 3 and 5 below each lower the score
+by construction, but neither carries the guarantee alone; the identity and the
+lemmas do, and lemma A certifies only with both in place.
 
 ### Step 3: chroma compression reduces the lighter-element proxy (by construction)
 
@@ -171,11 +170,11 @@ This is the step where the naive argument — $L^3 = Y_{\text{WCAG}}$, therefore
 
 The final ratio is
 
-$$\text{ratio} = \text{CAP} \times \left(\frac{r_{\text{raw}}}{21}\right)^{k}, \qquad k = 1.100 \ge 1, \quad \text{CAP} \le 20.9 < 21.$$
+$$\text{ratio} = \text{CAP} \times \left(\frac{r_{\text{raw}}}{21}\right)^{k}, \qquad k = 1.100 \ge 1, \quad \text{CAP} = 20.9 < 21.$$
 
 where $k$ is `POL_K` and $\text{CAP}$ is `CAP` = 20.9, the same in both polarities.
 
-Rewriting, $\text{ratio} = r_{\text{raw}} \times (r_{\text{raw}}/21)^{k-1} \times (\text{CAP}/21)$. Since $k \ge 1$ and $r_{\text{raw}} \le 21$, the factor $(r_{\text{raw}}/21)^{k-1} \le 1$; and $\text{CAP}/21 < 1$ (strictly, since $\text{CAP} \le 20.9$). Therefore, **unconditionally**:
+Rewriting, $\text{ratio} = r_{\text{raw}} \times (r_{\text{raw}}/21)^{k-1} \times (\text{CAP}/21)$. Since $k \ge 1$ and $r_{\text{raw}} \le 21$, the factor $(r_{\text{raw}}/21)^{k-1} \le 1$; and $\text{CAP}/21 < 1$ (strictly, since $\text{CAP} = 20.9$). Therefore, **unconditionally**:
 
 $$\text{ratio} \le r_{\text{raw}}$$
 
@@ -211,9 +210,9 @@ whole proof, both lemmas included, is also machine-checked in Lean 4
 **Step 6 keeps the bound.** It takes a minimum with this score, so it can only lower it and the bound carries over unchanged ([`FP0_PROOF.md`](FP0_PROOF.md) §6).
 
 So FP = 0 is **verified for all sRGB inputs**: an exact identity plus two
-interval-checked lemmas. (The
-chroma penalty and Step-5 compression still shape *how far* below WCAG each score
-sits; they are not load-bearing for the guarantee itself.)
+interval-checked lemmas. The chroma penalty and the Step-5 exponent also shape
+*how far* below WCAG each score sits, and lemma A needs both: with no penalty, or
+with $k \approx 1.037$, it does not certify ([`FP0_PROOF.md`](FP0_PROOF.md) §4, §7).
 
 **Scope and caveats.** The proof covers **sRGB** inputs. It re-runs via
 `npm run fp0` after any change to $k$, the cap, or the chroma penalty (the
@@ -249,7 +248,7 @@ For a neutral white lighter element: $w_L = 0$ and $\text{exp} = 1$, so $Y_{\tex
 
 For hot pink ($C \approx 0.197$, near the warm direction): $w_L \approx 0.19$ and $\text{exp} \approx 1.28$. After Step 4's background induction and Step 5's scaling, hot pink on near-black scores 4.1, below the 4.5 AA threshold.
 
-**Where the strength comes from.** $K_L$ is fitted by the rule that sets the darker lift: the smallest correction at which no pair on a 262,144-pair grid scores above what a dichromat sees (Machado et al. 2009, severity 1.0). Every light colour that needs a penalty under that rule is red, orange, yellow, purple or magenta, and the need grows in step with the weight, which gives the linear shape ([`CHROMA_K_FINDINGS.md`](research/CHROMA_K_FINDINGS.md)). The two strengths are fitted together, because a weaker lighter penalty needs a stronger darker lift. Designers' judgement that hot pink on near-black is inadequate for text is kept as a test of the result. Dark orange on near-black scores 4.8 and passes: a dichromat sees 6.1.
+**Where the strength comes from.** $K_L$ is fitted by one rule, shared with Step 4's darker lift (below): the smallest correction at which no pair on a 262,144-pair grid scores above what a dichromat sees (Machado et al. 2009, severity 1.0). Every light colour that needs a penalty under that rule is red, orange, yellow, purple or magenta, and the need grows in step with the weight, which gives the linear shape ([`CHROMA_K_FINDINGS.md`](research/CHROMA_K_FINDINGS.md)). The two strengths are fitted together, because a weaker lighter penalty needs a stronger darker lift. Designers' judgement that hot pink on near-black is inadequate for text is kept as a test of the result. Dark orange on near-black scores 4.8 and passes: a dichromat sees 6.1.
 
 **By hue.** Median score / WCAG for saturated colours (chroma at least 0.12), against what a dichromat keeps:
 
@@ -268,7 +267,7 @@ The lighter penalty does not cover saturated dark text on light fills, where the
 
 $$e_D = 1 + K_D \cdot \frac{w_D}{0.15}, \qquad Y_{\text{darker}} = L_{\text{darker}}^{3s/e_D}$$
 
-All three pieces are fitted to one rule: no pair on a 262,144-pair grid should score above what a dichromat sees (Machado et al. 2009, severity 1.0). For each dark colour, find the smallest $e_D$ that meets it. Only 35 of 512 need any lift, nearly all blue to violet, and the requirement grows roughly in proportion to chroma. Hence the direction ($\theta_D$, the requirement-weighted direction), the linear shape, and $K_D =$ `OPP_K_D` $= 0.065$, fitted jointly with the lighter penalty's strength ([`DARKER_LIFT_FINDINGS.md`](research/DARKER_LIFT_FINDINGS.md), [`CHROMA_K_FINDINGS.md`](research/CHROMA_K_FINDINGS.md)). No grid pair then scores above the dichromat's ratio. That is rationale for the calibration, not a guarantee; OKCA's promise is the WCAG bound. The lift only raises the darker proxy, so it can only lower a score (§4). `#1d4ed8` on white scores 4.8, against a dichromat's 5.4.
+All three pieces are fitted to the same rule as $K_L$ above. For each dark colour, find the smallest $e_D$ that meets it. Only 35 of 512 need any lift, nearly all blue to violet, and the requirement grows roughly in proportion to chroma. Hence the direction ($\theta_D$, the requirement-weighted direction), the linear shape, and $K_D =$ `OPP_K_D` $= 0.065$, fitted jointly with the lighter penalty's strength ([`DARKER_LIFT_FINDINGS.md`](research/DARKER_LIFT_FINDINGS.md), [`CHROMA_K_FINDINGS.md`](research/CHROMA_K_FINDINGS.md)). No grid pair then scores above the dichromat's ratio. That is rationale for the calibration, not a guarantee; OKCA's promise is the WCAG bound. The lift only raises the darker proxy, so it can only lower a score (§4). `#1d4ed8` on white scores 4.8, against a dichromat's 5.4.
 
 ---
 
@@ -276,8 +275,8 @@ All three pieces are fitted to one rule: no pair on a 262,144-pair grid should s
 
 For neutral grey pairs, chroma compression reduces to identity:
 
-- **Step 3:** $a = b = 0$, so $w_L = 0$, $\text{exp} = 1$, and $Y_{\text{lighter}} = L^3$. Step 4's lift is likewise $e_D = 1$.
-- **Step 4:** $Y_{\text{darker}} = L^3$ on backgrounds at least as light as `#767676`. On darker backgrounds, background induction raises it to $L^{3s}$ (§3).
+- **Step 3:** $a = b = 0$, so $w_L = 0$, $\text{exp} = 1$, and $Y_{\text{lighter}} = L^3$.
+- **Step 4:** the darker lift is $e_D = 1$, and $Y_{\text{darker}} = L^3$ on backgrounds at least as light as `#767676`. On darker backgrounds, background induction raises it to $L^{3s}$ (§3).
 
 Since $L^3 \approx Y_{\text{WCAG}}$ for greys (up to floating-point precision of the OKLCH transform), the raw contrast ratio before Step 5 equals the WCAG ratio for neutral pairs on backgrounds at least as light as `#767676`, and falls below it on darker ones. Step 5 then scales the ratio by one power curve. Achromatic pairs on backgrounds at least as light as `#767676` score the same in both directions. The achromatic anchors are:
 

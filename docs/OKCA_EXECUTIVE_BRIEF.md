@@ -3,10 +3,10 @@
 ## Executive Summary
 
 WCAG 2.x has four measurement gaps OKCA addresses: it over-rates saturated
-colours, it scores contrast symmetrically when the perceptual reality
-is not symmetric, it treats a colour's lightness as fixed whatever background it
-sits on, and its passes on near-black backgrounds rest on a margin that stray light
-removes first. All four cause marginal colour combinations to pass automated checks and
+colours, it treats a colour's lightness as fixed whatever background it sits on,
+its passes on near-black backgrounds rest on a margin that stray light removes
+first, and it scores contrast symmetrically when the perceptual reality is not
+symmetric. All four cause marginal colour combinations to pass automated checks and
 reach production with the least margin for readers who need it most.
 
 OKCA is a **stricter drop-in for WCAG 2.x** that closes all four gaps on the familiar 1–21
@@ -26,16 +26,6 @@ conditions they will be read in.
 The WCAG 2.x relative luminance formula encodes photopic luminance sensitivity, not
 legibility. Four gaps follow from that.
 
-**Polarity blindness.** The formula is symmetric — `contrast(A, B) = contrast(B, A)`.
-The two directions are not equivalent. Reading research finds proofreading
-better with dark text on a light background, for older adults as well as younger
-ones (Buchner & Baumgartner, 2007; Piepenbrock et al., 2013, 2014), and dark
-backgrounds measurably cost contrast, as the background gap below shows. Eyes
-that scatter light, as with cataract, are the exception: a bright background
-veils the text, and light-on-dark can read better (Rubin & Legge, 1989). WCAG 2.x
-cannot capture any of this, because its formula gives the same score whichever
-colour is the text.
-
 **Chromatic over-rating.** Saturated chromatic text on dark
 backgrounds, such as hot pink on near-black, scores well above the
 4.5 AA threshold (6.6), yet designers routinely judge it inadequate for text. Part
@@ -44,8 +34,6 @@ of that is measurable: a reader with red–green colour-vision deficiency keeps 
 sees only luminance, so it scores the two the same. The same loss runs the other way
 for dark blue text on light backgrounds, which dichromats see as lighter than its value:
 `#1d4ed8` on white scores 6.7 under WCAG, and a dichromat keeps about 5.4.
-
-Two further gaps are less often discussed.
 
 **Background-blind lightness.** WCAG's formula gives a colour the same lightness on
 any background. The CAM16 colour appearance model, the basis of the CIE's CIECAM16
@@ -61,6 +49,16 @@ grey that just passes AA on black falls to 3.1; one that just passes on white ho
 4.5. Two pairs with the same WCAG score therefore carry very different margins
 against the room they are read in. Colour-difference metrics and colour-vision
 simulations do not flag these pairs. The weakness is in the luminance margin.
+
+**Polarity blindness.** The formula is symmetric — `contrast(A, B) = contrast(B, A)`.
+The two directions are not equivalent. Reading research finds proofreading
+better with dark text on a light background, for older adults as well as younger
+ones (Buchner & Baumgartner, 2007; Piepenbrock et al., 2013, 2014), and dark
+backgrounds measurably cost contrast, as the background gap above shows. Eyes
+that scatter light, as with cataract, are the exception: a bright background
+veils the text, and light-on-dark can read better (Rubin & Legge, 1989). WCAG 2.x
+cannot capture any of this, because its formula gives the same score whichever
+colour is the text.
 
 These are not rare conditions. A structured audit of three production design systems
 — Tailwind CSS v3.4, GOV.UK Design System, and USWDS v3.x —
@@ -185,5 +183,5 @@ system, colour family and polarity.
 | Background | Ignored | Corrected on dark backgrounds (CAM16) |
 | Margin on near-black backgrounds | Smaller than on light | Matched (flare cap) |
 | False passes vs. WCAG 2.x | Reference | **Zero** (verified across sRGB: exact identity + interval-checked lemmas) |
-| Marginal pairs flagged in audit | 0 of 105 | 105 of 105 |
+| Design-system pairs passing WCAG AA that OKCA fails | — | 105 (95 within a point of the line) |
 | Deployable today | Yes | Yes |

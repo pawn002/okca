@@ -23,7 +23,7 @@
 
 All 105 are pairs where OKCA scores below 4.5 AA but WCAG scores $\ge 4.5$, comparing WCAG's ratio unrounded. 95 sit within about one point of WCAG's line (WCAG 4.5–5.4), where a pair has little margin against the conditions it will be read in. The other ten are saturated purples, violets and pinks (WCAG 5.7–7.1) that Oklab rates lighter than WCAG's luminance does. Each colour is scored twice due to OKCA's polarity model — once as a L-o-D pair (white text on colour) and once as a D-o-L pair (colour on white) — and counted separately; an "L-o-D only" note marks colours where only the white-text direction falls below 4.5.
 
-WCAG score shown is symmetric. OKCA scores can differ by polarity, with light-on-dark at or below dark-on-light for the same colour. Here, where the colour is the darker partner, the two columns differ mainly through Step 4's corrections to the darker background.
+WCAG score shown is symmetric. OKCA scores can differ by polarity, with light-on-dark at or below dark-on-light for the same colour. Here the colour is the darker partner in both directions, so the two columns differ only through Step 4's background induction, which acts only when the colour is the background (L-o-D) and darker than `#767676`.
 
 ---
 
@@ -111,7 +111,7 @@ USWDS makes explicit WCAG 2.x AA claims. The 50 disagreements are the grade-50 s
 | gray-50 | `#757575` | 4.6 | 3.9 | 3.9 |
 | gray-warm-50 | `#76766a` | 4.6 | 3.9 | 3.9 |
 
-**Pattern:** USWDS grade 50 is calibrated to land at exactly WCAG 4.6, 0.1 above threshold, across the entire palette. OKCA scores these at 3.2–4.1, consistently below AA. The uniformity (every family, same grade, same WCAG score) demonstrates that USWDS grade 50 sits at the same marginal position as white on `#767676`.
+**Pattern:** USWDS grade 50 is calibrated to land at WCAG $\approx 4.6$, just above threshold, across the entire palette. OKCA scores these at 3.2–4.1, consistently below AA. The uniformity (every family, same grade, same WCAG score) demonstrates that USWDS grade 50 sits at the same marginal position as white on `#767676`.
 
 ---
 
@@ -133,7 +133,7 @@ USWDS makes explicit WCAG 2.x AA claims. The 50 disagreements are the grade-50 s
 Most colours appear as both a L-o-D and D-o-L failure. With one cap for both polarities, D-o-L scores sit at or slightly above L-o-D scores for the same colour, because Step 4 corrects the darker background in the L-o-D direction. A colour near the line can therefore fail only in the L-o-D direction; five Tailwind 700 shades do.
 
 ### The boundary benchmark
-The canonical marginal pair, white on `#767676`, scores WCAG 4.5, OKCA 3.9 (L-o-D). The 95 entries within a point of the line are in the same zone. A designer who accepts `#767676` as passing AA is accepting the same risk for each of them.
+The canonical marginal pair, white on `#767676`, scores WCAG 4.5, OKCA 3.9 in both directions. The 95 entries within a point of the line are in the same zone. A designer who accepts `#767676` as passing AA is accepting the same risk for each of them.
 
 In a threshold experiment reported in [#22](https://github.com/pawn002/okca/issues/22#issuecomment-5282357292), the contrast at which body text was judged shippable measured **5.2 at one display brightness and 2.8 at another** — same observer, same room, same session. OKCA 3.9 falls between those two figures, so the verdict on this exact pair inverts across ordinary viewing conditions.
 

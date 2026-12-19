@@ -102,14 +102,17 @@ point** in that continuum.
 
 Result (`npm run fp0`):
 
-| lemma | boxes | certified | equality corners | **uncertified** |
+| lemma | boxes visited | certified leaves | equality corners | **uncertified** |
 |-------|------:|----------:|-----------------:|----------------:|
-| $A(l) \le A(\text{white}) \cdot \sigma$ | ~116k | all | 0 | **0** |
-| $B(d) \le B(\text{black}) \cdot \sigma$ | ~272k | all | 0 | **0** |
+| $A(l) \le A(\text{white}) \cdot \sigma$ | 115,693 | 57,847 | 0 | **0** |
+| $B(d) \le B(\text{black}) \cdot \sigma$ | 271,661 | 135,831 | 0 | **0** |
+
+Every visited box is either certified or split in two, so the certified leaves
+cover the cube.
 
 Lemma A is run under Step 3's linear opponent-axis penalty. The verifier encloses
 $w_L$ from the enclosures of $a$ and $b$, clamped at $0$; the clamp is exact, since
-$|a \cos\theta + b \sin\theta| \le C$. Every box certifies. The penalty matters
+$|a \cos\theta + b \sin\theta| \le C$. Every leaf certifies. The penalty matters
 here as well as for colour vision: with no penalty at all, lemma A does not
 certify.
 
@@ -120,8 +123,10 @@ the anchors certify, so no neighbourhood is excluded.
 with the verifier's interval operations and splitting rule, and writes a
 certificate for each box: the floats computed for the steps that are not
 rational functions (the sRGB curve, the cube roots, chroma, the power $k$), and
-for lemma A the exponent's bounds as fractions. Lemma B takes 135,831 boxes;
-lemma A takes 83,003, split until each certificate passes. Lean re-checks every
+for lemma A the exponent's bounds as fractions. Lemma B takes the verifier's
+135,831 leaves unchanged; lemma A takes 83,003, more than the verifier's 57,847,
+because the exporter splits a box further wherever its rational certificate is
+too loose to pass. Lean re-checks every
 box in exact rational arithmetic, bounding each non-rational step by comparing
 whole-number powers, and joins the boxes through the splits into each lemma over
 the whole cube (`lake build OkcaFP0`). Both lemmas therefore rest on Lean's
