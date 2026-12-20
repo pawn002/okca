@@ -1,8 +1,8 @@
 # OKCA — History
 
-This file records the changes to OKCA, release by release: what was tried, what
-was kept or dropped, and why. The other docs describe only the current
-algorithm. Open questions are at the end, under "What's ahead".
+This document is a history of what I tried on OKCA, release by release, what I
+kept or dropped, and why. The other docs describe only the current algorithm.
+Open questions are at the end, under "What's ahead".
 
 Each chapter links its GitHub issue. From 3.0 on, each line of research was
 developed on its own git branch and merged into the release, so the commit
