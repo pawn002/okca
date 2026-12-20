@@ -2,7 +2,7 @@
  * OK Contrast Algorithm (OKCA)
  *
  * Clean-room implementation.  No third-party contrast algorithm source code.
- * IP status: clear.  Clean-room implementation.
+ * IP status: clear.
  * Zero runtime dependencies.
  *
  * Algorithm overview (pure OKLCH/Oklab — no WCAG luminance formula):
