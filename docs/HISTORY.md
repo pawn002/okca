@@ -1,22 +1,20 @@
 # OKCA — History
 
-How OKCA got to where it is, and where it is going next. The other documents
-describe the algorithm as it stands. This one keeps the path: what was tried,
-kept and dropped, and why.
+This file records the changes to OKCA, release by release: what was tried, what
+was kept or dropped, and why. The other docs describe only the current
+algorithm. Open questions are at the end, under "What's ahead".
 
-Every chapter links the issue that tracked the work. From 3.0 on, each line of
-research also has its own git branch, merged into the release explicitly, so
-the repository's history holds the same record.
+Each chapter links its GitHub issue. From 3.0 on, each line of research was
+developed on its own git branch and merged into the release, so the commit
+history shows the same steps.
 
 ---
 
 ## 0.x: an OKLCH-native contrast ratio (March 2026)
 
-OKCA started from one question: can a contrast ratio be computed in OKLCH, a
-modern perceptual colour space, and never approve a pair that WCAG 2.x rejects?
-
-The first release replaced WCAG's luminance with lightness from Oklab and
-penalised saturated light colours. WCAG scores hot pink on near-black 6.6, a
+0.x computed a contrast ratio in OKLCH, a modern perceptual colour space, with
+one constraint: never approve a pair that WCAG 2.x rejects. It replaced WCAG's
+luminance with lightness from Oklab and penalised saturated light colours. WCAG scores hot pink on near-black 6.6, a
 comfortable AA pass, though designers routinely judge it inadequate. The release
 also carried a green-hue correction, patching one region of the hue circle where
 the two models disagreed.
@@ -82,7 +80,7 @@ A survey scored pairs on dark backgrounds four ways: colour difference
 WCAG's ratio with a brighter room. Colour difference and the colour-vision
 simulation found nothing wrong at near-black.
 
-Light did. WCAG's ratio already includes a small allowance for stray light on
+The brighter-room ratio did. WCAG's ratio already includes a small allowance for stray light on
 the screen. Doubling it, as a brighter room would, left a grey that just passed
 AA on black with 3.1, against 4.5 on white. On a near-black background almost
 all of a pair's ratio rests on the background being nearly zero, and stray
@@ -274,7 +272,7 @@ more. A strict box test in the verifier could have recovered the strict claim,
 but FP=0 only needs $\le$, and the cap's job is the slack that lets the white
 and black corners certify. The docs now state $\le$.
 
-A pilot then asked whether the interval lemmas themselves could move into Lean.
+A pilot then tested whether the interval lemmas themselves could move into Lean.
 The verifier exports each certified box with the floats it computed for the
 non-rational steps, and Lean re-checks them in exact rational arithmetic by
 comparing whole-number powers. One box worked, then 1,000 in about 35 seconds,
