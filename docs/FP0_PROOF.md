@@ -1,9 +1,9 @@
 # FP=0 — guaranteed by construction
 
-**Status: proven.** $\text{OKCA} \le \text{WCAG}$ for every sRGB pair is an
-**exact algebraic identity** plus **two single-colour lemmas verified by interval
-arithmetic**, with no residual cases. Reproduce:
-`npm run fp0` (certifies with **0 uncertified boxes**). The whole proof is also
+**Status: proven.** $\text{OKCA} \le \text{WCAG}$ for every sRGB pair follows from an
+exact algebraic identity and two single-colour lemmas verified by interval
+arithmetic, with no residual cases. Reproduce:
+`npm run fp0` (certifies with 0 uncertified boxes). The whole proof is also
 machine-checked in Lean 4 (`proofs/lean`): both lemmas box by box (§4), and the
 argument from them to the published score (§1–§8). Its final theorem,
 `fp0_srgb`, states $\text{OKCA} \le \text{WCAG}$ for every pair of sRGB
@@ -33,7 +33,7 @@ $$\text{OKCA} = \text{CAP} \cdot \left(\frac{r_{\text{raw}}}{21}\right)^{k}, \qq
 
 where $Y_{\text{lighter}} = \left(L_{\text{lighter}}^{\text{exp}}\right)^{3}$ is
 the chroma-penalised lighter proxy, $Y_{\text{darker}} = L_{\text{darker}}^{3}$,
-$k =$ `POL_K`, and $\text{CAP} =$ `CAP`, the same in both polarities. Writing $Y_l$ and $Y_d$ for the **WCAG** luminances of the
+$k =$ `POL_K`, and $\text{CAP} =$ `CAP`, the same in both polarities. Writing $Y_l$ and $Y_d$ for the WCAG luminances of the
 lighter and darker elements,
 
 $$r_{\text{WCAG}} = \frac{Y_l + 0.05}{Y_d + 0.05}.$$
@@ -44,12 +44,12 @@ $$\text{OKCA} \le \text{WCAG} \iff \frac{\text{CAP}}{21^{k}} \cdot A(l) \cdot B(
 
 $$A(l) = \frac{\left(Y_{\text{lighter}} + 0.05\right)^{k}}{Y_l + 0.05}, \qquad B(d) = \frac{Y_d + 0.05}{\left(Y_{\text{darker}} + 0.05\right)^{k}},$$
 
-where $A$ depends on the **lighter element only** and $B$ on the **darker element
-only**.
+where $A$ depends on the lighter element only and $B$ on the darker element
+only.
 
 ## 2. The exact identity
 
-At the achromatic anchors, for **any** $k$:
+At the achromatic anchors, for any $k$:
 
 $$\begin{aligned}
 21^{1-k} \cdot A(\text{white}) \cdot B(\text{black})
@@ -66,10 +66,10 @@ $\max B = B(\text{black})$.
 
 ## 3. The lowered cap gives the lemmas slack
 
-With $\text{CAP} = 21$ the bound at the anchor is $21/21 = 1$ — **tight**. Each
+With $\text{CAP} = 21$ the bound at the anchor is $21/21 = 1$, which is tight. Each
 lemma would then hold with equality at its anchor, $A$ at white and $B$ at black,
 and interval arithmetic cannot certify a box whose bound touches its target.
-Setting **`CAP` $= 20.9 < 21$** — write $c$ for this cap — makes the anchor
+Setting `CAP` $= 20.9 < 21$ (write $c$ for this cap) makes the anchor
 value
 
 $$\frac{c}{21^{k}} \cdot A(\text{white}) \cdot B(\text{black}) = \frac{c}{21} = 0.99524 < 1.$$
@@ -97,8 +97,8 @@ $$\frac{c}{21^{k}} \cdot A \cdot B \le \frac{c}{21^{k}} \cdot A(\text{white}) \c
 lemma over the sRGB cube with sound outward-rounded interval arithmetic
 (`scripts/interval.ts`, exact Ottosson OKLab matrices + the WCAG luminance
 formula; enclosures validated to contain production values). A box is certified
-when `A.hi ≤ target` (resp. `B.hi ≤ target`) — the bound then holds for **every
-point** in that continuum.
+when `A.hi ≤ target` (resp. `B.hi ≤ target`) — the bound then holds for every
+point in that continuum.
 
 Result (`npm run fp0`):
 
@@ -189,10 +189,9 @@ $$\frac{c}{21^{k}} \cdot A(l) \cdot B(d) \le \frac{c}{21^{k}} \cdot A(\text{whit
 hence $\text{OKCA} \le \text{WCAG}$, and by §5–§7 the published score is no
 higher, for either observer.
 
-**FP = 0 is guaranteed by construction across the full sRGB gamut**, for
-chromatic and achromatic pairs alike. The argument depends only on the
-closed-form structure and re-runs via `npm run fp0` after any constant change,
-so it is robust to future retuning. The Lean model holds its own copy of the
+This covers chromatic and achromatic pairs alike. After any constant change,
+`npm run fp0` re-checks the lemmas, and a retune can break them: §7 gives one
+that does. The Lean model holds its own copy of the
 constants, so a retune updates it too; `lean-constants.spec.ts` fails until
 the Lean model and the TS verifier match production exactly. CI (`.github/workflows/lean.yml`) builds
 the Lean sample boxes on pull requests that touch the proofs and runs the full
@@ -204,6 +203,6 @@ test (`fp0-invariant.spec.ts`) runs on every change.
 - **sRGB inputs.** Wide-gamut (`oklch()` outside sRGB, P3/Rec.2020) is not
   covered — the lemma search is over the sRGB cube; re-run over the wider domain
   to extend.
-- The lowered `CAP` means white-on-black and black-on-white = **20.9** (not 21). This is the
-  deliberate cost of a guarantee certified over the whole cube, anchors included; see the scale note in
-  `README.md` / `OKCA_DESIGN.md`.
+- The lowered `CAP` means white-on-black and black-on-white score 20.9, not 21.
+  That is the slack the proof needs to certify the whole cube, anchors
+  included (§3).
