@@ -111,7 +111,7 @@ USWDS makes explicit WCAG 2.x AA claims. The 50 disagreements are the grade-50 s
 | gray-50 | `#757575` | 4.6 | 3.9 | 3.9 |
 | gray-warm-50 | `#76766a` | 4.6 | 3.9 | 3.9 |
 
-**Pattern:** USWDS grade 50 is calibrated to land at WCAG $\approx 4.6$, just above threshold, across the entire palette. OKCA scores these at 3.2–4.1, consistently below AA. The uniformity (every family, same grade, same WCAG score) demonstrates that USWDS grade 50 sits at the same marginal position as white on `#767676`.
+**Pattern:** USWDS grade 50 is calibrated to land at WCAG $\approx 4.6$, just above threshold, across the entire palette. OKCA scores these at 3.2–4.1, consistently below AA. Every family lands at the same grade and the same WCAG score, so USWDS grade 50 sits where white on `#767676` sits.
 
 ---
 
@@ -124,7 +124,7 @@ USWDS makes explicit WCAG 2.x AA claims. The 50 disagreements are the grade-50 s
 - Several mid-range chromatic 700s (emerald, teal, red, rose) clear AA in both directions
 
 ### Where OKCA consistently disagrees
-1. **Gray 500 zone:** the entire Tailwind neutral scale at 500 (~4.7–4.8 WCAG, OKCA 3.9–4.1). The most important disagreements from a practitioner standpoint.
+1. **Gray 500 zone:** the entire Tailwind neutral scale at 500 (~4.7–4.8 WCAG, OKCA 3.9–4.1), the greys designers reach for as body text.
 2. **USWDS grade 50 across all families:** calibrated to WCAG $\approx 4.6$ system-wide. One grade darker, grade 60 passes both WCAG and OKCA in every family; one grade lighter, grade 40 fails both.
 3. **Saturated chromatics at medium depth:** high-chroma hues near the WCAG boundary (fuchsia, pink, magenta, red). Oklab rates these lighter than WCAG's luminance does, so they lose the most contrast against white.
 4. **Blue / indigo / violet hues:** Oklab also rates these lighter than WCAG's luminance does, and as darker colours they carry OKCA's blue lift, which lowers their score further.
@@ -137,4 +137,4 @@ The canonical marginal pair, white on `#767676`, scores WCAG 4.5, OKCA 3.9 in bo
 
 In a threshold experiment reported in [#22](https://github.com/pawn002/okca/issues/22#issuecomment-5282357292), the contrast at which body text was judged shippable measured **5.2 at one display brightness and 2.8 at another** — same observer, same room, same session. OKCA 3.9 falls between those two figures, so the verdict on this exact pair inverts across ordinary viewing conditions.
 
-That is n = 1 and a single datum, quoted for direction rather than magnitude: a pair sitting on the AA line carries no margin against the conditions it will be read in, which argues for a floor above the line.
+That is one observer, so read it for its direction, not its size: a pair sitting on the AA line carries no margin against the conditions it will be read in, which argues for a floor above the line.

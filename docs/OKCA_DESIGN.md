@@ -21,7 +21,7 @@ It reduces a pair to two luminances, so it ignores hue, the background, and whic
 
 4. **Polarity.** WCAG scores `A on B` and `B on A` identically. Reading studies find dark text on a light background reads better for younger and older adults (§7), and the background correction above means light text on a dark background needs a little more contrast. So OKCA scores both directions the same unless the darker colour is darker than `#767676`, where light-on-dark scores a little lower. Eyes that scatter light, as with cataract, are the exception: for them a bright background veils the text. An experimental scatter observer scores for that eye (§7).
 
-Every correction keeps OKCA **never more permissive than WCAG**: every score is at or below the WCAG score for the same pair, so OKCA never tells a designer a pair is safe when WCAG says it fails. It keeps WCAG's scale and its 4.5 and 7.0 thresholds, so it drops in where a WCAG check runs today. What it leaves to other tools, including viewing conditions, text size and the extra contrast saturated backgrounds can appear to have, is in §10.
+No correction can raise a score above WCAG's, so a pair that passes OKCA passes WCAG (§4). OKCA keeps WCAG's scale and its 4.5 and 7.0 thresholds, so it drops in where a WCAG check runs today. What it leaves to other tools, including viewing conditions, text size and the extra contrast saturated backgrounds can appear to have, is in §10.
 
 ### Algorithm overview
 
@@ -46,7 +46,7 @@ A contrast algorithm used for accessibility decisions should never approve a pai
 
 ### 2.2 WCAG-Compatible Scale and Thresholds
 
-OKCA outputs ratios in $[1, 21]$, uses the same AA threshold (4.5) and AAA threshold (7.0) as WCAG 2.x. Designers and developers see familiar numbers. No re-education required.
+OKCA outputs ratios in $[1, 21]$, uses the same AA threshold (4.5) and AAA threshold (7.0) as WCAG 2.x. Tools and teams that read WCAG ratios can read OKCA's.
 
 ### 2.3 OKLCH L as the Luminance Input
 
@@ -58,7 +58,7 @@ The cube-root perceptual transform inverts to linear luminance. Using L as the p
 
 ### 2.4 Pure OKLCH/Oklab
 
-OKCA is derived entirely from OKLCH and Oklab geometry. The chroma terms (Steps 3 and 4) are weighted along **Oklab's opponent axes**: a colour's weight is a projection of its $(a, b)$ coordinates onto a fixed direction,
+OKCA is derived entirely from OKLCH and Oklab geometry. The chroma terms (Steps 3 and 4) are weighted along Oklab's opponent axes: a colour's weight is a projection of its $(a, b)$ coordinates onto a fixed direction,
 
 $$
 w = \frac{C + a \cos\theta + b \sin\theta}{2}
@@ -72,7 +72,7 @@ OKCA is an original implementation, derived from published colour science and it
 
 ### 2.6 Conservative Rather Than Liberal
 
-When the algorithm must choose between overcounting contrast (false pass) and undercounting (false failure), it chooses undercounting. False failures result in designers choosing safer, more distinct colour pairs. False passes result in inaccessible text shipped to production.
+When the algorithm must choose between overcounting contrast (false pass) and undercounting (false failure), it chooses undercounting, because a false failure costs a designer a more distinct colour pair, and a false pass ships text some readers cannot read.
 
 ---
 
@@ -88,7 +88,7 @@ per IEC 61966-2-1 (linearised sRGB). This formula was designed for display calib
 
 2. **Chromatic text on dark backgrounds.** WCAG Y does not distinguish between saturated and desaturated light text. A chromatic lighter element at the same Y as an achromatic one produces the same ratio, though a reader with colour-vision deficiency loses more of the chromatic pair's contrast (§5).
 
-OKLCH $L^3$ addresses both points directly. For neutral greys, $L^3 \approx Y_{\text{WCAG}}$ holds to within floating-point precision of the OKLCH transform. For chromatic pairs, the chroma compression in Step 3 reduces the effective lighter-element luminance below the $L^3$ value, producing the desired penalty.
+OKLCH $L^3$ answers the first: a designer can read $L$ off a colour picker. For neutral greys, $L^3 \approx Y_{\text{WCAG}}$ holds to within floating-point precision of the OKLCH transform. Step 3 answers the second: for chromatic pairs it lowers the lighter element's proxy below $L^3$.
 
 ### Background induction (Step 4)
 
@@ -129,15 +129,15 @@ where $L_{\text{bg}}$ is the background's OKLab $L$ and $L_{\text{ref}} = 0.5658
 - **High-contrast scores fall too.** White on `#111111` goes from 18.6 to 15.8, because the correction scales the whole dark side.
 - **AAA feels it most.** Of the 107 curated probe pairs, Step 4 takes nine below 7.0 and two below 4.5.
 
-**Not a viewing-conditions model.** $Y_b$ is the background colour, which OKCA receives as an input. Absolute luminance and surround, which OKCA cannot observe, were also tested in CAM16; they do not separate dark backgrounds from light ones (§10, and [`CAM16_FINDINGS.md`](research/CAM16_FINDINGS.md) §4).
+**Background colour only.** $Y_b$ is the background colour, which OKCA receives as an input. OKCA cannot observe CAM16's other viewing terms, absolute luminance and surround, and in CAM16 they do not separate dark backgrounds from light ones (§10, and [`CAM16_FINDINGS.md`](research/CAM16_FINDINGS.md) §4).
 
 ---
 
 ## 4. The FP = 0 Guarantee
 
-FP = 0 means that for **every** input pair the final OKCA score is at most the
-WCAG ratio, so OKCA never approves a pair WCAG rejects. This holds **by
-construction across the full sRGB gamut**: an exact algebraic identity plus two
+FP = 0 means that for every input pair the final OKCA score is at most the
+WCAG ratio, so OKCA never approves a pair WCAG rejects. This holds by
+construction across the full sRGB gamut: an exact algebraic identity plus two
 interval-verified single-colour lemmas (summarised below; full argument in
 [`docs/FP0_PROOF.md`](FP0_PROOF.md)). Steps 3 and 5 below each lower the score
 by construction, but neither carries the guarantee alone; the identity and the
@@ -156,15 +156,15 @@ The raw-ratio numerator can only decrease relative to the uncompressed $L^3$.
 OKCA uses $L^3$ as its luminance proxy. For neutral greys this equals WCAG
 luminance to floating-point precision ($L^3 = Y_{\text{WCAG}}$). **Off the
 achromatic axis it does not.** OKLCH L is not a fixed-weight sum of linearised
-RGB, so $L^3$ diverges from $Y_{\text{WCAG}}$ by hue — greens **undershoot**
+RGB, so $L^3$ diverges from $Y_{\text{WCAG}}$ by hue — greens undershoot
 ($L^3 < Y_{\text{WCAG}}$; pure green $L^3 = 0.65$ vs $Y = 0.715$), reds and blues
-overshoot. When the **darker** element is chromatic — especially green — its
+overshoot. When the darker element is chromatic — especially green — its
 proxy can fall below $Y_{\text{WCAG}}$, shrinking the denominator and pushing the
-**raw** ratio *above* the WCAG ratio. So, for chromatic darker elements:
+raw ratio *above* the WCAG ratio. So, for chromatic darker elements:
 
 $$r_{\text{raw}} = \frac{Y_{\text{lighter}} + 0.05}{Y_{\text{darker}} + 0.05} \quad \not\le \quad r_{\text{WCAG}} \quad\text{in general.}$$
 
-This is the step where the naive argument — $L^3 = Y_{\text{WCAG}}$, therefore $r_{\text{raw}} \le r_{\text{WCAG}}$ — fails. FP = 0 is **not** carried by the raw ratio.
+This is the step where the naive argument — $L^3 = Y_{\text{WCAG}}$, therefore $r_{\text{raw}} \le r_{\text{WCAG}}$ — fails. FP = 0 is not carried by the raw ratio.
 
 ### Step 5: the scaling curve supplies the margin (by construction)
 
@@ -174,11 +174,11 @@ $$\text{ratio} = \text{CAP} \times \left(\frac{r_{\text{raw}}}{21}\right)^{k}, \
 
 where $k$ is `POL_K` and $\text{CAP}$ is `CAP` = 20.9, the same in both polarities.
 
-Rewriting, $\text{ratio} = r_{\text{raw}} \times (r_{\text{raw}}/21)^{k-1} \times (\text{CAP}/21)$. Since $k \ge 1$ and $r_{\text{raw}} \le 21$, the factor $(r_{\text{raw}}/21)^{k-1} \le 1$; and $\text{CAP}/21 < 1$ (strictly, since $\text{CAP} = 20.9$). Therefore, **unconditionally**:
+Rewriting, $\text{ratio} = r_{\text{raw}} \times (r_{\text{raw}}/21)^{k-1} \times (\text{CAP}/21)$. Since $k \ge 1$ and $r_{\text{raw}} \le 21$, the factor $(r_{\text{raw}}/21)^{k-1} \le 1$; and $\text{CAP}/21 < 1$ (strictly, since $\text{CAP} = 20.9$). Therefore, unconditionally:
 
 $$\text{ratio} \le r_{\text{raw}}$$
 
-The compression is what creates **headroom**: the final score sits below the raw
+The compression is what creates headroom: the final score sits below the raw
 ratio by a margin that grows as the ratio falls below 21.
 
 ### Why FP = 0 holds by construction across the full sRGB gamut
@@ -189,18 +189,18 @@ $\text{OKCA} \le \text{WCAG}$ separates the two elements completely:
 $$\text{OKCA} \le \text{WCAG} \iff \frac{\text{CAP}}{21^{k}} \cdot A(\text{lighter}) \cdot B(\text{darker}) \le 1,$$
 
 with $A(l) = (Y_{\text{lighter}}+0.05)^{k}/(Y_{l}+0.05)$ and
-$B(d) = (Y_{d}+0.05)/(Y_{\text{darker}}+0.05)^{k}$ each depending on a **single**
+$B(d) = (Y_{d}+0.05)/(Y_{\text{darker}}+0.05)^{k}$ each depending on a single
 element. At the achromatic anchors, for any $k$,
 
 $$21^{1-k} \cdot A(\text{white}) \cdot B(\text{black}) = (21\cdot 0.05)^{1-k}\cdot 1.05^{k-1} = 1$$
 
-exactly (since $21\cdot 0.05 = 1.05$). Because the cap is set **below 21**
+exactly (since $21\cdot 0.05 = 1.05$). Because the cap is set below 21
 (`CAP` = 20.9), the bound at the anchor becomes
 $20.9/21 = 0.99524 < 1$. That margin is spent as slack
 $\sigma = \sqrt{21/\text{CAP}}$ on each of two single-colour lemmas,
 $A(l) \le A(\text{white}) \cdot \sigma$ and $B(d) \le B(\text{black}) \cdot \sigma$,
-so even the white and black corners certify. Each lemma is **verified by
-interval arithmetic** over the sRGB cube with **0 uncertified boxes**
+so even the white and black corners certify. Each lemma is verified by
+interval arithmetic over the sRGB cube with 0 uncertified boxes
 (`npm run fp0`), and together they give $\text{OKCA} \le \text{WCAG}$. The
 whole proof, both lemmas included, is also machine-checked in Lean 4
 (`proofs/lean`, theorem `fp0_srgb`); full argument in [`docs/FP0_PROOF.md`](FP0_PROOF.md).
@@ -209,15 +209,14 @@ whole proof, both lemmas included, is also machine-checked in Lean 4
 
 **Step 6 keeps the bound.** It takes a minimum with this score, so it can only lower it and the bound carries over unchanged ([`FP0_PROOF.md`](FP0_PROOF.md) §6).
 
-So FP = 0 is **verified for all sRGB inputs**: an exact identity plus two
-interval-checked lemmas. The chroma penalty and the Step-5 exponent also shape
+The chroma penalty and the Step-5 exponent shape
 *how far* below WCAG each score sits, and lemma A needs both: with no penalty, or
 with $k \approx 1.037$, it does not certify ([`FP0_PROOF.md`](FP0_PROOF.md) §4, §7).
 
-**Scope and caveats.** The proof covers **sRGB** inputs. It re-runs via
+**Scope and caveats.** The proof covers sRGB inputs. It re-runs via
 `npm run fp0` after any change to $k$, the cap, or the chroma penalty (the
 identity holds for any $k$; the two lemmas are re-checked), so it is robust to
-retuning. Inputs **outside sRGB** (wide-gamut P3/Rec.2020 `oklch()` values) are
+retuning. Inputs outside sRGB (wide-gamut P3/Rec.2020 `oklch()` values) are
 not covered: the lemma search is over the sRGB cube and must be extended to the
 wider domain (see [Section 11](#11-extension-guidelines)).
 
@@ -234,7 +233,7 @@ Because WCAG contrast is a function of $Y$ alone, any two foreground colors shar
 | `#ff69b4` (hot pink) | 0.347 | 6.6 | 4.1 |
 | `#9f9f9f` (grey at the same $Y$) | 0.347 | 6.6 | 4.7 |
 
-WCAG scores them identically. OKCA scores hot pink 4.1 (fails AA) and the grey 4.7 (passes AA). Both scores include Step 4's induction from the near-black background, which alone would give the grey 4.8; Step 6's flare ceiling sets it at 4.7. The gap between them is the chroma penalty.
+OKCA scores hot pink 4.1 (fails AA) and the grey 4.7 (passes AA). Both scores include Step 4's induction from the near-black background, which alone would give the grey 4.8; Step 6's flare ceiling sets it at 4.7. The gap between them is the chroma penalty.
 
 **Mechanism.** The lighter element's luminance proxy is penalised by a power exponent driven by its opponent-axis weight (§2.4), with $\theta_L =$ `OPP_THETA_L` $= 9.4°$:
 
@@ -301,7 +300,7 @@ $$\text{ratio} = \text{CAP} \times \left(\frac{r}{21}\right)^{k}$$
 
 where $k =$ `POL_K` $= 1.100$ and $\text{CAP} =$ `CAP` $= 20.9$ in both polarities. The formula reaches 20.9 when $r = 21$, just below WCAG's 21. That gap is what makes FP = 0 hold by construction (Section 4). Lower ratios are reduced by the power factor.
 
-**Polarity.** OKCA is **polarity-aware**: `okca(A, B)` can differ from `okca(B, A)`. The difference comes only from Step 4's background induction (§3), which depends on which colour is the background. Every other step treats the lighter and darker colour the same whichever is text, including Step 6's flare ceiling. So a light-on-dark pair can score lower than the same colours reversed, and **never higher**. Where Step 4 does not act (achromatic pairs on backgrounds at least as light as `#767676`), the two directions tie.
+**Polarity.** OKCA is polarity-aware: `okca(A, B)` can differ from `okca(B, A)`. The difference comes only from Step 4's background induction (§3), which depends on which colour is the background. Every other step treats the lighter and darker colour the same whichever is text, including Step 6's flare ceiling. So a light-on-dark pair can score lower than the same colours reversed, and never higher. Where Step 4 does not act (achromatic pairs on backgrounds at least as light as `#767676`), the two directions tie.
 
 **Why one cap.** Polarity differences come from a measured effect, the background correction in Step 4, so the scaling treats both directions alike. Step 4 tightens dark backgrounds, and the reading studies point the same way for most readers: proofreading is better with dark text on a light background (Buchner & Baumgartner, 2007; Piepenbrock, Mayr & Buchner, 2014a, 2014b), for older adults as well as younger ones (Piepenbrock, Mayr, Mund & Buchner, 2013). No source gives a contrast-equivalent size for the polarity effect itself, so the scaling adds none ([`POLARITY_FINDINGS.md`](research/POLARITY_FINDINGS.md)).
 
@@ -311,7 +310,7 @@ where $k =$ `POL_K` $= 1.100$ and $\text{CAP} =$ `CAP` $= 20.9$ in both polariti
 
 $$k = \frac{\ln(3.9/21)}{\ln(4.54/21)} \approx 1.0996 \rightarrow 1.100$$
 
-**FP = 0 and Step 5.** For $k \ge 1$ and $\text{CAP} \le 21$ the scaled ratio is always $\le r_{\text{raw}}$ (Section 4). On the achromatic axis $r_{\text{raw}} = r_{\text{WCAG}}$; for chromatic inputs the resulting headroom is what holds the final score $\le r_{\text{WCAG}}$ across the gamut.
+**FP = 0 and Step 5.** For $k \ge 1$ and $\text{CAP} < 21$ the scaled ratio is at most $r_{\text{raw}}$. On the achromatic axis $r_{\text{raw}} = r_{\text{WCAG}}$; for chromatic inputs the bound on the final score comes from the two lemmas (Section 4).
 
 ### Step 6 — flare-robustness ceiling
 
@@ -323,7 +322,7 @@ $$k = \frac{\ln(3.9/21)}{\ln(4.54/21)} \approx 1.0996 \rightarrow 1.100$$
 | `#1a1a1a` | `#8c8c8c` | 3.28 |
 | `#ffffff` | `#6a6a6a` | 4.51 |
 
-Colour difference (CIEDE2000) and colour-vision-deficiency simulation do **not** flag these pairs. The leniency is in luminance margin, not in separation ([`MIDTONE_SURVEY_FINDINGS.md`](research/MIDTONE_SURVEY_FINDINGS.md)).
+Colour difference (CIEDE2000) and colour-vision-deficiency simulation do not flag these pairs. The leniency is in luminance margin, not in separation ([`MIDTONE_SURVEY_FINDINGS.md`](research/MIDTONE_SURVEY_FINDINGS.md)).
 
 **Mechanism.** Recompute the raw ratio on the uncompressed proxies with a flare term $F$, re-anchor it so white on black keeps its cap, and take the minimum:
 
@@ -339,13 +338,13 @@ with $F =$ `FLARE` $= 0.10$ and $k_F =$ `FLARE_K` $= 1.5$.
 
 **Calibration.**
 
-- $F = 0.10$ is twice WCAG's flare allowance. At this value the grey that first reaches 4.5 keeps about 3.95 under doubled flare on **every** dark background, from `#000000` to `#444444`.
+- $F = 0.10$ is twice WCAG's flare allowance. At this value the grey that first reaches 4.5 keeps about 3.95 under doubled flare on every dark background, from `#000000` to `#444444`.
 - $k_F = 1.5$ is the largest exponent at which the ceiling never binds on a white-on-grey or grey-on-white pair scoring 2 or above. The light side, the four achromatic anchors and the WCAG disagreements are therefore unchanged by the ceiling.
-- The ceiling uses the **uncompressed** $L^3$, so it rarely binds where the chroma penalty already has: the ceiling does not move hot pink or dark orange on near-black (4.1 and 4.8).
+- The ceiling uses the uncompressed $L^3$, so it rarely binds where the chroma penalty already has: the ceiling does not move hot pink or dark orange on near-black (4.1 and 4.8).
 
 **Effect.** Text on dark surfaces needs about one palette grade more lightness to pass. Without and with Step 6: `#888888` on black 5.2 and 3.7; USWDS gray-40 (`#919191`) on `#121212` 4.4 and 3.9. As light text on nine real dark surfaces, Step 6 takes 38 of 4,938 Tailwind, GOV.UK and USWDS pairs below AA: 15 grey or near-grey (Oklab chroma below 0.08) and 23 chromatic. The ceiling is polarity-independent because flare is: dark text on mid-tone fills tightens too (`#000000` on `#767676`: 4.0 and 2.7).
 
-**Not a viewing-conditions model.** The ceiling does not estimate a room (see §10). It measures how much of a pair's contrast depends on its darkest patch staying dark. Pairs with the same score carry comparable margin against whatever room they are read in. That is the variance argument §10 makes for conservative floors, applied evenly across backgrounds.
+**What it measures.** How much of a pair's contrast depends on its darkest patch staying dark. It does not estimate a room (§10). Pairs with the same score carry comparable margin against whatever room they are read in, which is §10's case for conservative floors applied evenly across backgrounds.
 
 
 ### Scatter observer (experimental)
@@ -379,9 +378,7 @@ Three independent batteries:
 | Design systems | 1,142 | **0** | 105 | See note below |
 | **Total** | **1,249** | **0** | **105** | |
 
-**False passes are zero** across all 1,249 pairs.
-
-**WCAG disagreements** are pairs where OKCA scores below 4.5 but WCAG scores 4.5 or more. White on `#767676`, the canonical WCAG AA boundary anchor, sits exactly on the line, where the verdict turns on the display and the room rather than on the colours (see *Does not model viewing conditions* in §10 below). 95 of the 105 sit in that zone, with WCAG ratios of 4.5–5.4, where a pair has little margin against the conditions it will be read in. The other ten are saturated purples, violets and pinks that WCAG rates 5.7–7.1. Oklab rates them lighter than WCAG's luminance does (§4), so they carry less contrast against white.
+WCAG disagreements are pairs where OKCA scores below 4.5 but WCAG scores 4.5 or more. White on `#767676`, the canonical WCAG AA boundary anchor, sits exactly on the line, where the verdict turns on the display and the room rather than on the colours (see *Does not model viewing conditions* in §10 below). 95 of the 105 sit in that zone, with WCAG ratios of 4.5–5.4, where a pair has little margin against the conditions it will be read in. The other ten are saturated purples, violets and pinks that WCAG rates 5.7–7.1. Oklab rates them lighter than WCAG's luminance does (§4), so they carry less contrast against white.
 
 By system: Tailwind CSS v3.4 (41), GOV.UK Design System (14), USWDS v3.x (50). Five Tailwind 700 shades fail only as white text on the colour. See `docs/WCAG_DISAGREEMENTS.md` for the full enumeration with hex values.
 
@@ -412,7 +409,7 @@ By system: Tailwind CSS v3.4 (41), GOV.UK Design System (14), USWDS v3.x (50). F
 
 - **`POL_K` = 1.100.** Set by the boundary anchor: white/`#767676`, WCAG's own AA boundary pair, scores 3.9. Derived: $k = \ln(3.9/21) / \ln(4.54/21) \approx 1.0996$.
 
-  **The anchor is OKCA's one policy input.** Every other strength is fitted to data or fixed by a constraint. This one states OKCA's position: a pair sitting on WCAG's AA line has no margin against the conditions it will be read in, so it should not pass AA (§8, §10). How far below the line is a judgement, and 3.9 is that judgement. One measurement agrees with it: under doubled flare, the premise of Step 6, white on `#767676` keeps a WCAG ratio of 3.91. That match was found after the anchor was set and holds at this pair only, not along the grey ramp, so it is a consistency check, not a derivation.
+  **The anchor is OKCA's one policy input.** Every other strength is fitted to data or fixed by a constraint. This one states OKCA's position: a pair sitting on WCAG's AA line has no margin against the conditions it will be read in, so it should not pass AA (§8, §10). 3.9 is a judgement of how far below the line that is. One measurement agrees with it: under doubled flare, the premise of Step 6, white on `#767676` keeps a WCAG ratio of 3.91. That match was found after the anchor was set and holds at this pair only, not along the grey ramp, so it is a consistency check, not a derivation.
 
 - **`CAP` = 20.9.** One notch below 21, in both polarities. This is what gives the FP=0 proof its slack: with the cap below 21 the identity $21^{1-k} \cdot A(\text{white}) \cdot B(\text{black}) = 1$ becomes $20.9/21 = 0.99524 < 1$, which lets interval arithmetic certify the white and black corners, where the bound would otherwise be tight (Section 4). White on black and black on white: 20.9. The same cap applies in both polarities (§7).
 
@@ -426,13 +423,11 @@ By system: Tailwind CSS v3.4 (41), GOV.UK Design System (14), USWDS v3.x (50). F
 
 ## 10. What OKCA Does Not Do
 
-What OKCA leaves to other tools, or to the designer.
-
 **Does not model font size or weight.** WCAG AA (4.5:1) applies uniformly regardless of text size. OKCA outputs a single ratio; size-dependent thresholds are the caller's responsibility.
 
-**Does not replace perceptual judgement.** An OKCA score of 4.5 on a warm fuchsia text/white background means the pair clears the numerical threshold. A designer may still find it unpleasant. OKCA is a safety floor, not a design recommendation.
+**Does not replace perceptual judgement.** An OKCA score of 4.5 on a warm fuchsia text/white background means the pair clears the numerical threshold. A designer may still find it unpleasant; choosing a good pair above the floor is the designer's call.
 
-**Does not model viewing conditions.** The contrast at which text becomes acceptable moves substantially with display luminance and ambient light — far enough that a pair near the AA boundary can be judged shippable under one setup and not another by the same person in the same room ([#22](https://github.com/pawn002/okca/issues/22#issuecomment-5282357292)). OKCA is a relative metric over sRGB with no access to absolute luminance, so it does not model this and no constant of its own could: a level-dependent term was measured for and not detected, while the effect that does exist tracks a quantity the algorithm cannot observe. The safety bound is unaffected, being a relation between two relative metrics. The practical consequence is that OKCA's floors are viewing-condition independent by construction, which is a reason to keep them conservative rather than to tune them.
+**Does not model viewing conditions.** In a threshold experiment with one observer ([#22](https://github.com/pawn002/okca/issues/22#issuecomment-5282357292)), the contrast at which body text was judged shippable moved from 5.2 to 2.8 when only the screen's brightness changed. That tracks absolute luminance, which a relative metric over sRGB cannot see. The same experiment tested a correction tied to the lighter colour's lightness, which OKCA can see, and found none: its exponent was indistinguishable from zero. So OKCA's floors are the same in every room, which is a reason to keep them conservative. The safety bound is unaffected, because it relates two relative metrics.
 
 **Models one reader by default.** The default score follows the reading studies, in which dark text on a light background reads better for younger and older adults. Eyes that scatter light, as with cataract, can read light-on-dark better. The experimental scatter observer (§7) scores for that eye; the default does not.
 
